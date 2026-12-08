@@ -1,0 +1,72 @@
+{
+  "app": {
+    "title": "BharatGov AI",
+    "subtitle": "Intelligent Government Recruitment Assistant"
+  },
+  "nav": {
+    "home": "Home",
+    "upload": "Upload",
+    "chat": "Chat",
+    "eligibility": "Eligibility",
+    "about": "About"
+  },
+  "upload": {
+    "title": "Upload Recruitment Notice",
+    "subtitle": "Upload PDF recruitment notifications for analysis",
+    "dragDrop": "Drag & drop PDF file here, or click to select",
+    "uploading": "Uploading...",
+    "processing": "Processing document...",
+    "success": "Document uploaded successfully!",
+    "error": "Upload failed. Please try again.",
+    "fileType": "Only PDF files are supported",
+    "fileSize": "Maximum file size: 50MB",
+    "language": "Document Language",
+    "selectLanguage": "Select language (optional)"
+  },
+  "extraction": {
+    "title": "Extracted Information",
+    "organization": "Organization",
+    "posts": "Posts",
+    "vacancies": "Vacancies",
+    "qualification": "Qualification",
+    "ageLimit": "Age Limit",
+    "fees": "Application Fees",
+    "dates": "Important Dates",
+    "selection": "Selection Process",
+    "confidence": "Confidence Score",
+    "extract": "Extract Data",
+    "extracting": "Extracting..."
+  },
+  "chat": {
+    "title": "Ask Questions",
+    "placeholder": "Ask anything about this recruitment notice...",
+    "send": "Send",
+    "typing": "AI is thinking...",
+    "citations": "Citations",
+    "confidence": "Confidence"
+  },
+  "eligibility": {
+    "title": "Check Eligibility",
+    "subtitle": "Enter your details to check eligibility",
+    "dob": "Date of Birth",
+    "category": "Category",
+    "qualification": "Qualification",
+    "percentage": "Percentage",
+    "check": "Check Eligibility",
+    "checking": "Checking...",
+    "eligible": "Eligible",
+    "notEligible": "Not Eligible",
+    "needsVerification": "Needs Verification"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "back": "Back",
+    "next": "Next",
+    "close": "Close"
+  }
+}
