@@ -39,11 +39,18 @@
   },
   "chat": {
     "title": "Ask Questions",
+    "subtitle": "Get answers from this document",
     "placeholder": "Ask anything about this recruitment notice...",
     "send": "Send",
     "typing": "AI is thinking...",
     "citations": "Citations",
-    "confidence": "Confidence"
+    "confidence": "Confidence",
+    "empty": "Ask me anything about this document",
+    "suggestions": "Try asking:",
+    "sample1": "What is the age limit for this post?",
+    "sample2": "What educational qualifications are required?",
+    "sample3": "How much is the application fee?",
+    "error": "Sorry, an error occurred. Please try again."
   },
   "eligibility": {
     "title": "Check Eligibility",

@@ -1,6 +1,3 @@
-/**
- * BharatGov AI - Main App Component
- */
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiGlobe } from 'react-icons/fi';
@@ -8,12 +5,14 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import FileUpload from './components/FileUpload';
 import ExtractionView from './components/ExtractionView';
+import ChatInterface from './components/ChatInterface';
 import { Language } from './types';
 
 function App() {
   const { t, i18n } = useTranslation();
   const [currentLanguage, setCurrentLanguage] = useState<Language>('en');
   const [documentId, setDocumentId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'extraction' | 'chat'>('extraction');
 
   useEffect(() => {
     // Load saved language from localStorage
@@ -36,6 +35,7 @@ function App() {
 
   const handleReset = () => {
     setDocumentId(null);
+    setActiveTab('extraction');
   };
 
   return (
@@ -90,7 +90,39 @@ function App() {
                 Upload New Document
               </button>
             </div>
-            <ExtractionView documentId={documentId} />
+
+            {/* Tabs */}
+            <div className="mb-6 border-b border-gray-200">
+              <nav className="-mb-px flex space-x-8">
+                <button
+                  onClick={() => setActiveTab('extraction')}
+                  className={`${
+                    activeTab === 'extraction'
+                      ? 'border-primary-500 text-primary-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors`}
+                >
+                  Extracted Data
+                </button>
+                <button
+                  onClick={() => setActiveTab('chat')}
+                  className={`${
+                    activeTab === 'chat'
+                      ? 'border-primary-500 text-primary-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors`}
+                >
+                  Chat & Q&A
+                </button>
+              </nav>
+            </div>
+
+            {/* Tab Content */}
+            {activeTab === 'extraction' ? (
+              <ExtractionView documentId={documentId} />
+            ) : (
+              <ChatInterface documentId={documentId} />
+            )}
           </div>
         )}
       </main>
