@@ -6,10 +6,12 @@ API endpoints for extracting structured information from recruitment notices.
 
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 from loguru import logger
 
 from app.models.schemas import RecruitmentExtraction
-from app.core.database import get_db_session
+from app.core.database import get_db_session, Document, Extraction, insert
+from app.core.extraction import extract_recruitment_data
 
 
 router = APIRouter()
@@ -36,19 +38,64 @@ async def extract_structured_data(
     Uses LLM with Pydantic schema validation and retry on failure.
     """
     try:
-        logger.info(f"Extracting structured data for document {document_id}")
+        logger.info(f"📊 Extracting structured data for document {document_id}")
         
-        # TODO: Implement structured extraction
-        # - Load document chunks
-        # - Identify relevant sections (qualification, age, vacancies, etc.)
-        # - Use LLM with Pydantic schema
-        # - Validate and retry on schema violations
-        # - Store in database
+        # Check if extraction already exists
+        result = await db.execute(
+            select(Extraction).where(Extraction.document_id == document_id).order_by(Extraction.id.desc())
+        )
+        existing_extraction = result.scalar_one_or_none()
         
+        if existing_extraction:
+            logger.info(f"✅ Returning cached extraction for {document_id}")
+            # Return cached extraction
+            return RecruitmentExtraction(**existing_extraction.extraction_data)
+        
+        # Get document
+        result = await db.execute(
+            select(Document).where(Document.id == document_id)
+        )
+        document = result.scalar_one_or_none()
+        
+        if not document:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Document {document_id} not found"
+            )
+        
+        # TODO: Load document content and sections
+        # For now, return a placeholder error
         raise HTTPException(
             status_code=501,
-            detail="Structured extraction will be implemented in Phase 1"
+            detail="Structured extraction requires document content loading (Task #5 in progress)"
         )
+        
+        # This will be implemented once we can load stored document data:
+        # document_text = load_document_text(document.file_path)
+        # sections = load_document_sections(document_id)
+        # 
+        # extraction = extract_recruitment_data(
+        #     document_text=document_text,
+        #     document_id=document_id,
+        #     sections=sections
+        # )
+        # 
+        # if not extraction:
+        #     raise HTTPException(
+        #         status_code=500,
+        #         detail="Failed to extract structured data"
+        #     )
+        # 
+        # # Store in database
+        # extraction_data = {
+        #     'document_id': document_id,
+        #     'extraction_data': extraction.dict(),
+        #     'confidence_score': extraction.confidence_score
+        # }
+        # await db.execute(insert(Extraction).values(**extraction_data))
+        # await db.commit()
+        # 
+        # return extraction
         
     except HTTPException:
         raise
