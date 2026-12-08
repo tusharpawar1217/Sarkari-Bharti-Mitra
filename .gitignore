@@ -1,0 +1,216 @@
+# =============================================================================
+# BharatGov AI - Git Ignore
+# =============================================================================
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+*.manifest
+*.spec
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv
+.ENV
+.env
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# Testing
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+test-results/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Data directories
+data/uploads/*
+!data/uploads/.gitkeep
+data/temp/*
+!data/temp/.gitkeep
+data/documents/*
+!data/documents/.gitkeep
+data/vector_db/*
+!data/vector_db/.gitkeep
+data/embeddings/*
+!data/embeddings/.gitkeep
+
+# Keep sample data
+!data/sample_notices/
+!data/evaluation/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Vector databases
+*.faiss
+*.index
+
+# Models (don't commit large model files)
+models/*
+!models/.gitkeep
+*.bin
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# Spacy models (download via pip/spacy)
+*.spacy
+
+# Node.js (Frontend)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+dist/
+.next/
+out/
+build/
+.turbo/
+
+# Frontend environment
+.env.production
+.env.development
+
+# Vercel
+.vercel
+
+# Docker
+*.dockerignore
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.directory
+.Trash-*
+
+# Temporary files
+*.tmp
+*.temp
+*.cache
+.cache/
+
+# Tesseract training data (too large)
+*.traineddata
+
+# Compressed files
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# API keys and secrets (double-check)
+*secret*
+*key*
+*token*
+*credentials*
+!*example*
+
+# Alembic
+alembic/versions/*.pyc
+
+# Redis dump
+dump.rdb
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Sentry
+.sentryclirc
+
+# Profiling
+*.prof
+*.lprof
+
+# MyPy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyright
+pyrightconfig.json
+
+# Ruff
+.ruff_cache/
+
+# Deployment
+*.deploy
+deploy.log
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Large files (use Git LFS if needed)
+*.pdf
+*.docx
+*.xlsx
+!data/sample_notices/*.pdf

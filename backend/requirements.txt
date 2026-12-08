@@ -1,0 +1,103 @@
+# Web Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# LLM & AI Frameworks
+langchain==0.1.4
+langchain-community==0.0.16
+langchain-openai==0.0.5
+langchain-anthropic==0.1.1
+langgraph==0.0.20
+openai==1.10.0
+anthropic==0.8.1
+groq==0.4.1
+
+# Embeddings & Vector DB
+sentence-transformers==2.3.1
+faiss-cpu==1.7.4
+chromadb==0.4.22
+
+# PDF Processing
+PyMuPDF==1.23.21
+pdfplumber==0.10.3
+pytesseract==0.3.10
+pdf2image==1.16.3
+pillow==10.2.0
+
+# NLP
+spacy==3.7.2
+transformers==4.37.2
+torch==2.1.2
+scikit-learn==1.4.0
+nltk==3.8.1
+
+# Web Scraping
+beautifulsoup4==4.12.3
+requests==2.31.0
+trafilatura==1.6.3
+playwright==1.41.1
+
+# Database
+sqlalchemy==2.0.25
+alembic==1.13.1
+psycopg2-binary==2.9.9
+asyncpg==0.29.0
+supabase==2.3.0
+
+# Utilities
+python-dotenv==1.0.0
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+httpx==0.26.0
+aiofiles==23.2.1
+python-dateutil==2.8.2
+pytz==2024.1
+
+# Language Detection
+langdetect==1.0.9
+fasttext==0.9.2
+
+# Data Processing
+pandas==2.2.0
+numpy==1.26.3
+openpyxl==3.1.2
+
+# Caching
+redis==5.0.1
+diskcache==5.6.3
+
+# Monitoring & Logging
+loguru==0.7.2
+sentry-sdk==1.40.0
+
+# Testing
+pytest==7.4.4
+pytest-asyncio==0.23.3
+pytest-cov==4.1.0
+httpx==0.26.0
+
+# Code Quality
+black==24.1.1
+flake8==7.0.0
+mypy==1.8.0
+isort==5.13.2
+
+# Reranking
+rank-bm25==0.2.2
+
+# Document generation
+reportlab==4.0.9
+icalendar==5.0.11
+
+# CORS & Security
+python-cors==1.0.0
+python-jose==3.3.0
+
+# Rate Limiting
+slowapi==0.1.9
+
+# Telemetry
+prometheus-client==0.19.0
