@@ -18,6 +18,9 @@ from app.config import settings
 from app.core.document_processor.pdf_extractor import PDFExtractor, PageContent
 from app.core.document_processor.ocr_handler import OCRHandler, OCRResult
 from app.core.document_processor.table_parser import TableParser, TableData
+from app.core.document_processor.language_detector import LanguageDetector
+from app.core.document_processor.text_cleaner import TextCleaner
+from app.core.document_processor.section_parser import SectionParser, Section
 
 
 @dataclass
@@ -36,17 +39,23 @@ class ProcessedDocument:
     # Content
     pages: List[Dict]  # Page content with text
     tables: List[Dict]  # Extracted tables
+    sections: List[Dict]  # Parsed sections
     metadata: Dict  # PDF metadata
     
     # Statistics
     total_text_pages: int
     total_scanned_pages: int
     total_tables: int
+    total_sections: int
     total_chars: int
     total_words: int
     
     # OCR results (if applicable)
     ocr_confidence: Optional[float] = None
+    
+    # Text cleaning stats
+    text_cleaned: bool = False
+    chars_removed: int = 0
 
 
 class DocumentProcessor:
@@ -65,6 +74,9 @@ class DocumentProcessor:
         self.pdf_extractor = PDFExtractor()
         self.ocr_handler = OCRHandler()
         self.table_parser = TableParser()
+        self.language_detector = LanguageDetector()
+        self.text_cleaner = TextCleaner()
+        self.section_parser = SectionParser()
         
         # Ensure upload directory exists
         Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
@@ -140,7 +152,15 @@ class DocumentProcessor:
             logger.info("Step 4: Detecting language...")
             detected_language = self._detect_document_language(pages)
             
-            # Step 6: Calculate statistics
+            # Step 6: Clean text
+            logger.info("Step 5: Cleaning text...")
+            pages, chars_removed = self._clean_pages_text(pages, detected_language)
+            
+            # Step 7: Parse sections
+            logger.info("Step 6: Parsing sections...")
+            sections = self._parse_sections(pages)
+            
+            # Step 8: Calculate statistics
             total_chars = sum(len(p.text) for p in pages)
             total_words = sum(len(p.text.split()) for p in pages)
             
@@ -165,13 +185,17 @@ class DocumentProcessor:
                 processing_time_seconds=processing_time,
                 pages=[self._page_to_dict(p) for p in pages],
                 tables=[t.to_dict() for t in tables],
+                sections=[self._section_to_dict(s) for s in sections],
                 metadata=pdf_metadata,
                 total_text_pages=sum(1 for p in pages if p.has_text),
                 total_scanned_pages=len(scanned_pages),
                 total_tables=len(tables),
+                total_sections=len(sections),
                 total_chars=total_chars,
                 total_words=total_words,
-                ocr_confidence=ocr_confidence
+                ocr_confidence=ocr_confidence,
+                text_cleaned=True,
+                chars_removed=chars_removed
             )
             
             logger.info(
@@ -232,24 +256,80 @@ class DocumentProcessor:
         """
         Detect the primary language of the document.
         
-        Uses simple heuristics based on character sets and language detection.
+        Uses language detector for better accuracy.
         """
         # Collect text from first few pages
-        sample_text = ' '.join([p.text for p in pages[:5]])
+        sample_text = ' '.join([p.text for p in pages[:5] if p.text])
         
         if not sample_text:
             return 'en'
         
-        # Check for Devanagari script (Hindi/Marathi)
-        devanagari_chars = sum(1 for c in sample_text if '\u0900' <= c <= '\u097F')
+        # Use language detector
+        try:
+            result = self.language_detector.detect(sample_text)
+            logger.info(
+                f"Detected language: {result.primary_language} "
+                f"(confidence: {result.confidence:.2f}, script: {result.script_detected})"
+            )
+            return result.primary_language
+        except Exception as e:
+            logger.warning(f"Language detection failed: {e}, defaulting to English")
+            return 'en'
+    
+    def _clean_pages_text(self, pages: List[PageContent], language: str) -> Tuple[List[PageContent], int]:
+        """
+        Clean text in all pages.
         
-        if devanagari_chars > len(sample_text) * 0.1:
-            # Has significant Devanagari content
-            # TODO: Distinguish between Hindi and Marathi
-            return 'mr'  # Default to Marathi for now
+        Returns:
+            Tuple of (cleaned_pages, total_chars_removed)
+        """
+        total_chars_removed = 0
         
-        # Default to English
-        return 'en'
+        for page in pages:
+            if page.text:
+                original_len = len(page.text)
+                
+                # Clean text
+                cleaned_result = self.text_cleaner.clean(
+                    page.text,
+                    language=language,
+                    remove_urls=True,
+                    remove_emails=True,
+                    normalize_whitespace=True,
+                    normalize_unicode=True,
+                    remove_page_numbers=True
+                )
+                
+                page.text = cleaned_result.cleaned_text
+                chars_removed = original_len - len(cleaned_result.cleaned_text)
+                total_chars_removed += chars_removed
+        
+        logger.info(f"Text cleaning removed {total_chars_removed} characters")
+        return pages, total_chars_removed
+    
+    def _parse_sections(self, pages: List[PageContent]) -> List[Section]:
+        """
+        Parse document into logical sections.
+        
+        Args:
+            pages: List of page contents
+            
+        Returns:
+            List of identified sections
+        """
+        # Combine all page text
+        full_text = '\n'.join([p.text for p in pages if p.text])
+        
+        # Convert pages to dict format for parser
+        page_dicts = [self._page_to_dict(p) for p in pages]
+        
+        # Parse sections
+        try:
+            sections = self.section_parser.parse_sections(full_text, page_dicts)
+            return sections
+        except Exception as e:
+            logger.warning(f"Section parsing failed: {e}")
+            return []
     
     def _store_document(
         self,
@@ -301,6 +381,18 @@ class DocumentProcessor:
             'table_count': page.table_count,
             'confidence': page.confidence,
             'metadata': page.metadata
+        }
+    
+    def _section_to_dict(self, section: Section) -> Dict:
+        """Convert Section to dictionary."""
+        return {
+            'title': section.title,
+            'content': section.content,
+            'start_line': section.start_line,
+            'end_line': section.end_line,
+            'section_type': section.section_type,
+            'confidence': section.confidence,
+            'page_numbers': section.page_numbers
         }
 
 
