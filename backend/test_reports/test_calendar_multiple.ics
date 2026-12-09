@@ -1,0 +1,8 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//BharatGov AI//Sarkari Bharti Mitra//EN
+X-WR-CALNAME:Government Recruitment Calendar
+X-WR-TIMEZONE:Asia/Kolkata
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+END:VCALENDAR

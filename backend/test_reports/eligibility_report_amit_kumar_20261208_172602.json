@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-12-08T17:26:02.024930",
+  "candidate": {
+    "name": "Amit Kumar",
+    "date_of_birth": "1996-05-15",
+    "gender": "male",
+    "category": "obc",
+    "is_pwd": false,
+    "disability_type": "none",
+    "disability_percentage": null,
+    "is_ex_serviceman": false,
+    "domicile_state": "Maharashtra",
+    "qualifications": [
+      {
+        "level": "bachelors",
+        "field": "Engineering - Computer Science",
+        "institution": "University of Mumbai",
+        "year_of_completion": 2018,
+        "percentage": 75.5
+      }
+    ],
+    "work_experience_years": 4.0,
+    "created_at": "2026-12-08T11:56:02.023511",
+    "updated_at": "2026-12-08T11:56:02.023516"
+  },
+  "eligibility": {
+    "candidate_name": "Amit Kumar",
+    "job_title": "Junior Engineer (Civil)",
+    "job_code": "JE-2024-001",
+    "eligible": true,
+    "confidence": 1.0,
+    "rules_checked": [
+      {
+        "rule_type": "gender",
+        "eligible": true
+      },
+      {
+        "eligible": true,
+        "age": 27,
+        "min_age": 21,
+        "max_age": 30,
+        "effective_max_age": 33,
+        "relaxation_applied": 3,
+        "reference_date": "2024-01-01",
+        "rule_type": "age"
+      },
+      {
+        "eligible": true,
+        "required_level": "bachelors",
+        "candidate_level": "bachelors",
+        "candidate_field": "Engineering - Computer Science",
+        "rule_type": "qualification"
+      }
+    ],
+    "recommendations": [
+      "You are eligible for Junior Engineer (Civil). Proceed with application.",
+      "As a OBC candidate, ensure you have valid caste certificate for relaxations."
+    ],
+    "missing_requirements": [],
+    "checked_at": "2026-12-08"
+  },
+  "metadata": {
+    "generator": "BharatGov AI",
+    "version": "1.0"
+  }
+}

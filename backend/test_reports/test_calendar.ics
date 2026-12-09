@@ -1,0 +1,45 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//BharatGov AI//Sarkari Bharti Mitra//EN
+X-WR-CALNAME:UPSC Civil Services Examination 2024
+X-WR-TIMEZONE:Asia/Kolkata
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20240215
+SUMMARY:🔔 Application Opens: UPSC Civil Services Examination 2024
+DESCRIPTION:Application period starts for UPSC Civil Services Examination 2024\nOrganization: Union Public Service Commission\nURL: https://www.upsc.gov.in/recruitment/civil-services-2024
+UID:20261208172602-0@bharatgov.ai
+DTSTAMP:20261208T172602Z
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20240320
+SUMMARY:⏰ Last Date to Apply: UPSC Civil Services Examination 2024
+DESCRIPTION:Application deadline for UPSC Civil Services Examination 2024\nOrganization: Union Public Service Commission\nURL: https://www.upsc.gov.in/recruitment/civil-services-2024
+UID:20261208172602-1@bharatgov.ai
+DTSTAMP:20261208T172602Z
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: ⏰ Last Date to Apply: UPSC Civil Services Examination 2024
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20240602
+SUMMARY:📝 Exam: UPSC Civil Services Examination 2024
+DESCRIPTION:Examination date for UPSC Civil Services Examination 2024\nOrganization: Union Public Service Commission
+UID:20261208172602-2@bharatgov.ai
+DTSTAMP:20261208T172602Z
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: 📝 Exam: UPSC Civil Services Examination 2024
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
