@@ -17,7 +17,7 @@ groq==0.4.1
 
 # Embeddings & Vector DB
 sentence-transformers==2.3.1
-faiss-cpu==1.7.4
+faiss-cpu==1.16.1
 chromadb==0.4.22
 
 # PDF Processing

@@ -10,7 +10,8 @@ from sqlalchemy import select
 from loguru import logger
 
 from app.models.schemas import RecruitmentExtraction
-from app.core.database import get_db_session, Document, Extraction, insert
+from app.core.database import get_db_session, Document, Extraction
+from sqlalchemy import insert
 from app.core.extraction import extract_recruitment_data
 
 
