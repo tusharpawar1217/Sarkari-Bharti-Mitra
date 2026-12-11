@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse
 from loguru import logger
 
 from app.config import settings
-from app.api.routes import ingestion, chat, extraction, eligibility, health
+from app.api.routes import ingestion, chat, extraction, eligibility, health, jobs, reports, quiz, auth, users
 from app.core.database import init_db, close_db
 from app.utils.logging import setup_logging
 
@@ -129,6 +129,20 @@ async def general_exception_handler(request: Request, exc: Exception):
 # Health check
 app.include_router(health.router, tags=["Health"])
 
+# Authentication
+app.include_router(
+    auth.router,
+    prefix="/api/v1",
+    tags=["Authentication"]
+)
+
+# User Profile Management
+app.include_router(
+    users.router,
+    prefix="/api/v1",
+    tags=["User Profile"]
+)
+
 # Document ingestion
 app.include_router(
     ingestion.router,
@@ -155,6 +169,27 @@ app.include_router(
     eligibility.router,
     prefix="/api/v1/eligibility",
     tags=["Eligibility"]
+)
+
+# Job Radar, Profile Matching, Backup Pathways & Comparison
+app.include_router(
+    jobs.router,
+    prefix="/api/v1/jobs",
+    tags=["Jobs"]
+)
+
+# Reports & Calendar Export
+app.include_router(
+    reports.router,
+    prefix="/api/v1/reports",
+    tags=["Reports"]
+)
+
+# Exam Prep Quiz
+app.include_router(
+    quiz.router,
+    prefix="/api/v1/quiz",
+    tags=["Quiz"]
 )
 
 

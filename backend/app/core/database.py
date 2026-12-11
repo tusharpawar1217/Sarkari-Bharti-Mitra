@@ -153,6 +153,129 @@ class Feedback(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
+class User(Base):
+    """User authentication table."""
+    __tablename__ = "users"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    email = Column(String, unique=True, index=True, nullable=False)
+    hashed_password = Column(String, nullable=False)
+    full_name = Column(String, nullable=False)
+    phone_number = Column(String, nullable=True)
+    is_active = Column(Boolean, default=True)
+    is_verified = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    
+    # Relationships
+    profile = relationship("UserProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    documents = relationship("UserDocument", back_populates="user", cascade="all, delete-orphan")
+    saved_jobs = relationship("SavedJob", back_populates="user", cascade="all, delete-orphan")
+
+
+class UserProfile(Base):
+    """User profile with personal details for eligibility checking."""
+    __tablename__ = "user_profiles"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True)
+    
+    # Personal Information
+    date_of_birth = Column(String, nullable=True)  # YYYY-MM-DD
+    gender = Column(String, nullable=True)  # male, female, other
+    category = Column(String, nullable=True)  # general, sc, st, obc, ews
+    
+    # Educational Qualifications
+    highest_qualification = Column(String, nullable=True)  # 10th, 12th, graduate, post_graduate, etc.
+    degree_name = Column(String, nullable=True)
+    specialization = Column(String, nullable=True)
+    percentage = Column(Float, nullable=True)
+    passing_year = Column(Integer, nullable=True)
+    university = Column(String, nullable=True)
+    
+    # Additional Qualifications
+    additional_qualifications = Column(JSON, nullable=True)  # List of additional degrees/certifications
+    
+    # Experience
+    total_experience_years = Column(Float, nullable=True)
+    current_organization = Column(String, nullable=True)
+    
+    # Disability Information
+    is_pwd = Column(Boolean, default=False)  # Person with Disability
+    disability_type = Column(String, nullable=True)
+    disability_percentage = Column(Float, nullable=True)
+    
+    # Ex-Serviceman
+    is_ex_serviceman = Column(Boolean, default=False)
+    service_years = Column(Float, nullable=True)
+    
+    # Location Preferences
+    state = Column(String, nullable=True)
+    city = Column(String, nullable=True)
+    preferred_locations = Column(JSON, nullable=True)  # List of preferred work locations
+    
+    # Other Details
+    aadhar_number = Column(String, nullable=True)
+    pan_number = Column(String, nullable=True)
+    
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    
+    # Relationships
+    user = relationship("User", back_populates="profile")
+
+
+class UserDocument(Base):
+    """User uploaded documents (certificates, ID proofs, etc.)."""
+    __tablename__ = "user_documents"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    
+    document_type = Column(String, nullable=False)  # aadhar, pan, photo, degree, certificate, caste_certificate, etc.
+    document_name = Column(String, nullable=False)
+    file_path = Column(String, nullable=False)
+    file_size_bytes = Column(Integer, nullable=False)
+    mime_type = Column(String, nullable=False)
+    
+    # Verification status
+    is_verified = Column(Boolean, default=False)
+    verified_at = Column(DateTime(timezone=True), nullable=True)
+    extracted_data = Column(JSON, nullable=True)
+    
+    uploaded_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    # Relationships
+    user = relationship("User", back_populates="documents")
+
+
+class SavedJob(Base):
+    """User saved/bookmarked jobs."""
+    __tablename__ = "saved_jobs"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    document_id = Column(String, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
+    
+    # Application status
+    is_applied = Column(Boolean, default=False)
+    application_date = Column(DateTime(timezone=True), nullable=True)
+    application_number = Column(String, nullable=True)
+    
+    # Eligibility check results
+    eligibility_status = Column(String, nullable=True)  # eligible, not_eligible, needs_verification
+    eligibility_data = Column(JSON, nullable=True)  # Stored eligibility check result
+    
+    notes = Column(Text, nullable=True)
+    
+    saved_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    
+    # Relationships
+    user = relationship("User", back_populates="saved_jobs")
+    document = relationship("Document")
+
+
 # =============================================================================
 # Database Functions
 # =============================================================================
@@ -160,9 +283,16 @@ class Feedback(Base):
 async def init_db():
     """Initialize database tables."""
     try:
+        from sqlalchemy import text
         async with engine.begin() as conn:
             # Create all tables
             await conn.run_sync(Base.metadata.create_all)
+            # Safely migrate existing SQLite user_documents table if extracted_data column is missing
+            if database_url.startswith("sqlite"):
+                cols = await conn.execute(text("PRAGMA table_info(user_documents)"))
+                col_names = {row[1] for row in cols.fetchall()}
+                if "extracted_data" not in col_names:
+                    await conn.execute(text("ALTER TABLE user_documents ADD COLUMN extracted_data JSON"))
         logger.info("✅ Database initialized successfully")
     except Exception as e:
         logger.warning(f"⚠️  Database initialization skipped: {e}")
@@ -196,6 +326,41 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
             raise
         finally:
             await session.close()
+
+
+async def save_page_chunks(
+    db: AsyncSession,
+    document_id: str,
+    pages: list[dict],
+) -> list[str]:
+    """Persist non-empty extracted page texts into document_chunks and return them."""
+    from sqlalchemy import insert
+
+    chunk_rows = []
+    texts: list[str] = []
+    for idx, page in enumerate(pages):
+        text = (page.get("text") or "").strip()
+        if not text:
+            continue
+        texts.append(text)
+        chunk_rows.append(
+            {
+                "document_id": document_id,
+                "chunk_index": idx,
+                "content": text,
+                "page_number": page.get("page_number"),
+                "section_name": None,
+                "chunk_metadata": {
+                    "confidence": page.get("confidence"),
+                    "is_scanned": page.get("is_scanned"),
+                },
+            }
+        )
+
+    if chunk_rows:
+        await db.execute(insert(DocumentChunk).values(chunk_rows))
+
+    return texts
 
 
 async def get_db_session() -> AsyncGenerator[AsyncSession, None]:

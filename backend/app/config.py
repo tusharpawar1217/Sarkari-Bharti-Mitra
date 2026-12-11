@@ -5,16 +5,20 @@ Centralized configuration using Pydantic Settings for type safety and validation
 """
 
 from functools import lru_cache
+from pathlib import Path
 from typing import List, Literal, Dict, Any
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_BACKEND_DIR = Path(__file__).resolve().parent.parent
+_PROJECT_DIR = _BACKEND_DIR.parent
 
 
 class Settings(BaseSettings):
     """Application settings with environment variable support."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(str(_PROJECT_DIR / ".env"), str(_BACKEND_DIR / ".env"), ".env"),
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore"
@@ -27,6 +31,12 @@ class Settings(BaseSettings):
     api_port: int = Field(default=8000, description="API port")
     api_reload: bool = Field(default=True, description="Auto-reload on code changes")
     api_workers: int = Field(default=4, description="Number of worker processes")
+    
+    # Security
+    secret_key: str = Field(
+        default="bharatgov-ai-secret-key-change-in-production-2024",
+        description="Secret key for JWT tokens"
+    )
     
     # CORS
     cors_origins: str = Field(
@@ -49,7 +59,7 @@ class Settings(BaseSettings):
     
     # API Keys
     groq_api_key: str = Field(default="", description="Groq API key")
-    groq_model: str = Field(default="mixtral-8x7b-32768")
+    groq_model: str = Field(default="llama-3.3-70b-versatile")
     
     openai_api_key: str = Field(default="", description="OpenAI API key")
     openai_model: str = Field(default="gpt-4-turbo-preview")
@@ -92,7 +102,7 @@ class Settings(BaseSettings):
     # =============================================================================
     # OCR Configuration
     # =============================================================================
-    tesseract_cmd: str = Field(default="/usr/bin/tesseract")
+    tesseract_cmd: str = Field(default="")
     tesseract_languages: str = Field(default="mar+hin+eng")
     ocr_confidence_threshold: int = Field(default=60)
 
