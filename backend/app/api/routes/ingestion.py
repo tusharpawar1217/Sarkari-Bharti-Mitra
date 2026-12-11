@@ -15,7 +15,7 @@ from sqlalchemy import insert
 from loguru import logger
 
 from app.models.schemas import DocumentUploadResponse, LanguageEnum
-from app.core.database import get_db_session, Document
+from app.core.database import get_db_session, Document, save_page_chunks
 from app.core.document_processor.processor import DocumentProcessor
 from app.config import settings
 
@@ -99,9 +99,50 @@ async def upload_document(
             }
             
             await db.execute(insert(Document).values(**doc_data))
+            await save_page_chunks(db, processed_doc.document_id, processed_doc.pages)
             await db.commit()
             
             logger.info(f"✅ Document {processed_doc.document_id} stored in database")
+            
+            # Build vector store for RAG
+            try:
+                from app.core.chunking import EmbeddingGenerator
+                from app.core.chunking.vector_store import VectorStore
+                from sqlalchemy import select
+                from app.core.database import DocumentChunk
+                
+                # Fetch chunks from database
+                result = await db.execute(
+                    select(DocumentChunk)
+                    .where(DocumentChunk.document_id == processed_doc.document_id)
+                    .order_by(DocumentChunk.chunk_index)
+                )
+                chunks = result.scalars().all()
+                
+                if chunks:
+                    # Generate embeddings
+                    embedding_gen = EmbeddingGenerator()
+                    texts = [chunk.content for chunk in chunks]
+                    metadatas = [{
+                        'document_id': chunk.document_id,
+                        'chunk_index': chunk.chunk_index,
+                        'page_number': chunk.page_number,
+                        'section_name': chunk.section_name
+                    } for chunk in chunks]
+                    
+                    embeddings = embedding_gen.generate_embeddings(texts)
+                    
+                    # Add to vector store
+                    vector_store = VectorStore()
+                    vector_store.add_texts(texts, embeddings, metadatas)
+                    
+                    logger.info(f"✅ Added {len(chunks)} chunks to vector store for RAG")
+                else:
+                    logger.warning(f"No chunks found for document {processed_doc.document_id}")
+                    
+            except Exception as e:
+                logger.error(f"Failed to build vector store: {e}")
+                # Don't fail the upload if vector store fails
             
             # Return response
             return DocumentUploadResponse(
