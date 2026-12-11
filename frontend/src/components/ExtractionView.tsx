@@ -16,14 +16,22 @@ const ExtractionView: React.FC<ExtractionViewProps> = ({ documentId }) => {
   const [extraction, setExtraction] = useState<RecruitmentExtraction | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const loadExtraction = async () => {
     setLoading(true);
     setError(null);
+    setShowSuccess(false);
 
     try {
       const data = await apiService.extractData(documentId);
       setExtraction(data);
+      setShowSuccess(true);
+      
+      // Hide success message after 3 seconds
+      setTimeout(() => {
+        setShowSuccess(false);
+      }, 3000);
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Failed to extract data');
     } finally {
@@ -78,6 +86,25 @@ const ExtractionView: React.FC<ExtractionViewProps> = ({ documentId }) => {
 
   return (
     <div className="space-y-6">
+      {/* Success Banner */}
+      {showSuccess && (
+        <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-6 shadow-lg animate-fadeIn">
+          <div className="flex items-center space-x-4">
+            <div className="relative">
+              <FiCheckCircle className="h-10 w-10 text-green-600" />
+              <div className="absolute inset-0 h-10 w-10 bg-green-400 rounded-full opacity-20 animate-ping"></div>
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-green-800 mb-1">
+                ✅ Data Extraction Successful!
+              </h3>
+              <p className="text-sm text-green-700">
+                All information has been extracted and structured from the PDF document
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Header */}
       <div className="bg-white rounded-lg shadow-md p-6">
         <div className="flex justify-between items-start mb-4">

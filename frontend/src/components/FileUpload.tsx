@@ -51,11 +51,12 @@ const FileUpload: React.FC<FileUploadProps> = ({ onUploadComplete }) => {
 
       setSuccess(true);
       setUploading(false);
+      setProgress(100);
       
-      // Notify parent component
+      // Show success message for 2 seconds before transitioning
       setTimeout(() => {
         onUploadComplete(response.document_id);
-      }, 1000);
+      }, 2000);
 
     } catch (err: any) {
       setError(err.response?.data?.detail || t('upload.error'));
@@ -139,11 +140,23 @@ const FileUpload: React.FC<FileUploadProps> = ({ onUploadComplete }) => {
         )}
 
         {success && (
-          <div>
-            <FiCheckCircle className="mx-auto h-12 w-12 text-green-500 mb-4" />
-            <p className="text-lg text-green-700 font-medium">
-              {t('upload.success')}
+          <div className="animate-fadeIn">
+            <div className="mb-4 relative">
+              <FiCheckCircle className="mx-auto h-16 w-16 text-green-500 animate-bounce" />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="h-20 w-20 bg-green-500 rounded-full opacity-20 animate-ping"></div>
+              </div>
+            </div>
+            <p className="text-2xl text-green-700 font-bold mb-2">
+              ✅ PDF Parsed Successfully!
             </p>
+            <p className="text-sm text-gray-600">
+              Document uploaded and processed
+            </p>
+            <div className="mt-4 flex items-center justify-center space-x-2 text-sm text-gray-500">
+              <div className="animate-spin h-4 w-4 border-2 border-green-500 border-t-transparent rounded-full"></div>
+              <span>Loading extraction view...</span>
+            </div>
           </div>
         )}
 
