@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse
 from loguru import logger
 
 from app.config import settings
-from app.api.routes import ingestion, chat, extraction, eligibility, health, jobs, reports, quiz, auth, users
+from app.api.routes import ingestion, chat, extraction, eligibility, health, jobs, reports, quiz, auth, users, admin
 from app.core.database import init_db, close_db
 from app.utils.logging import setup_logging
 
@@ -190,6 +190,13 @@ app.include_router(
     quiz.router,
     prefix="/api/v1/quiz",
     tags=["Quiz"]
+)
+
+# Admin - Job Notification Management
+app.include_router(
+    admin.router,
+    prefix="/api/v1/admin",
+    tags=["Admin"]
 )
 
 

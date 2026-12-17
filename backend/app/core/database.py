@@ -249,6 +249,61 @@ class UserDocument(Base):
     user = relationship("User", back_populates="documents")
 
 
+class JobNotification(Base):
+    """Government job notifications table - managed by admins."""
+    __tablename__ = "job_notifications"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    notification_id = Column(String, unique=True, index=True, nullable=False)  # e.g., "notif_ssc_cgl_2026"
+    
+    # Basic Information
+    title = Column(String, nullable=False)
+    organization = Column(String, nullable=False, index=True)
+    advt_no = Column(String, nullable=False)
+    board_type = Column(String, nullable=False, index=True)  # latest_jobs, admit_card, result, answer_key, upcoming
+    sector = Column(String, nullable=False, index=True)  # Defence & CAPF, Railways, Banking, etc.
+    state = Column(String, nullable=False, index=True)  # All India, Maharashtra, Delhi, etc.
+    
+    # Qualification Requirements
+    qualification_level = Column(String, nullable=False)  # high_school, intermediate, bachelors, etc.
+    qualification_label = Column(String, nullable=False)
+    
+    # Vacancy Details
+    vacancies = Column(Integer, nullable=True)
+    vacancy_breakdown = Column(JSON, nullable=False)  # {"UR": 100, "OBC": 50, "SC": 30, ...}
+    
+    # Age Criteria
+    min_age = Column(Integer, nullable=False)
+    max_age = Column(Integer, nullable=False)
+    
+    # Fee Structure
+    fee = Column(JSON, nullable=False)  # {"general_obc_ews": 100, "sc_st_female": 0}
+    pay_scale = Column(String, nullable=False)
+    
+    # Important Dates
+    start_date = Column(String, nullable=False)  # ISO date string YYYY-MM-DD
+    last_date = Column(String, nullable=False)  # ISO date string YYYY-MM-DD
+    exam_date = Column(String, nullable=True)  # ISO date string YYYY-MM-DD or null
+    
+    # Selection Process
+    selection_stages = Column(JSON, nullable=False)  # List of stages
+    highlights = Column(JSON, nullable=False)  # List of key highlights
+    
+    # Links
+    official_url = Column(String, nullable=False)
+    
+    # Flags
+    is_new = Column(Boolean, default=False)
+    is_expired = Column(Boolean, default=False, index=True)
+    physical_required = Column(Boolean, default=False)
+    is_uploaded = Column(Boolean, default=False)  # True if from PDF upload
+    
+    # Metadata
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, onupdate=func.now())
+
+
 class SavedJob(Base):
     """User saved/bookmarked jobs."""
     __tablename__ = "saved_jobs"
