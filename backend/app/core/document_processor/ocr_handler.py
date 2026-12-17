@@ -5,6 +5,8 @@ Tesseract OCR for scanned PDF pages with Marathi, Hindi, and English support.
 """
 
 import os
+import shutil
+from pathlib import Path
 from typing import List, Dict, Optional, Tuple
 from dataclasses import dataclass
 
@@ -39,15 +41,42 @@ class OCRHandler:
     """
     
     def __init__(self):
-        # Set Tesseract path from config
-        if settings.tesseract_cmd:
-            pytesseract.pytesseract.tesseract_cmd = settings.tesseract_cmd
+        # Set Tesseract path from config or auto-detect installed binary
+        resolved_cmd = self._resolve_tesseract_cmd()
+        if resolved_cmd:
+            pytesseract.pytesseract.tesseract_cmd = resolved_cmd
         
         self.languages = settings.tesseract_languages
         self.confidence_threshold = settings.ocr_confidence_threshold
         
         # Verify Tesseract installation
         self._verify_tesseract()
+
+    def _resolve_tesseract_cmd(self) -> Optional[str]:
+        """Resolve a valid Tesseract executable path across platforms."""
+        configured = (settings.tesseract_cmd or "").strip()
+        if configured:
+            if Path(configured).is_file():
+                return configured
+            which_configured = shutil.which(configured)
+            if which_configured:
+                return which_configured
+
+        which_default = shutil.which("tesseract")
+        if which_default:
+            return which_default
+
+        candidates = [
+            Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe"),
+            Path(r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe"),
+            Path.home() / "AppData" / "Local" / "Programs" / "Tesseract-OCR" / "tesseract.exe",
+            Path("/usr/bin/tesseract"),
+        ]
+        for candidate in candidates:
+            if candidate.is_file():
+                return str(candidate)
+
+        return configured or None
     
     def _verify_tesseract(self):
         """Verify Tesseract is installed and accessible."""

@@ -88,11 +88,11 @@ class RecruitmentExtractor:
                     logger.warning(f"LLM returned no data on attempt {attempt + 1}")
                     continue
                 
-                # Add document_id
-                response_json['document_id'] = document_id
+                # Normalize LLM JSON output before Pydantic validation
+                normalized = self._normalize_extraction_payload(response_json, document_id)
                 
                 # Validate with Pydantic
-                extraction = RecruitmentExtraction(**response_json)
+                extraction = RecruitmentExtraction(**normalized)
                 
                 logger.info(
                     f"✅ Extraction successful on attempt {attempt + 1} "
@@ -119,6 +119,156 @@ class RecruitmentExtractor:
                 else:
                     return None
         
+        return None
+
+    def _normalize_extraction_payload(self, data: Dict, document_id: str) -> Dict:
+        """Coerce nullable/partial LLM JSON fields to satisfy RecruitmentExtraction."""
+        payload = dict(data)
+        payload['document_id'] = document_id
+
+        # Coerce posts to list[str]
+        payload['posts'] = self._to_str_list(payload.get('posts'))
+
+        # Coerce vacancies; total is a required int
+        vacancies = payload.get('vacancies') if isinstance(payload.get('vacancies'), dict) else {}
+        vac_clean: Dict[str, Optional[int]] = {}
+        for key in ('total', 'general', 'sc', 'st', 'obc', 'ews', 'pwbd', 'ex_serviceman'):
+            val = self._to_int(vacancies.get(key))
+            if val is not None:
+                vac_clean[key] = val
+        if vac_clean.get('total') is None:
+            vac_clean['total'] = sum(
+                v for k, v in vac_clean.items() if k != 'total' and v is not None
+            )
+        payload['vacancies'] = vac_clean
+
+        # Coerce qualification
+        qual = payload.get('qualification') if isinstance(payload.get('qualification'), dict) else {}
+        req_degrees = self._to_str_list(qual.get('required_degrees'))
+        streams = self._to_str_list(qual.get('streams')) or None
+        payload['qualification'] = {
+            'degree_level': str(qual.get('degree_level') or 'Not specified'),
+            'required_degrees': req_degrees,
+            'streams': streams,
+            'minimum_percentage': self._to_float(qual.get('minimum_percentage')),
+            'equivalent_degrees_accepted': (
+                bool(qual['equivalent_degrees_accepted'])
+                if qual.get('equivalent_degrees_accepted') is not None
+                else True
+            ),
+            'additional_requirements': qual.get('additional_requirements'),
+        }
+
+        # Coerce age_limit
+        age = payload.get('age_limit') if isinstance(payload.get('age_limit'), dict) else {}
+        raw_relax = age.get('relaxations') if isinstance(age.get('relaxations'), dict) else {}
+        relaxations = {
+            str(k): iv
+            for k, v in raw_relax.items()
+            if (iv := self._to_int(v)) is not None
+        }
+        payload['age_limit'] = {
+            'minimum_age': self._to_int(age.get('minimum_age')),
+            'maximum_age': self._to_int(age.get('maximum_age')),
+            'cutoff_date': str(age['cutoff_date']) if age.get('cutoff_date') else None,
+            'relaxations': relaxations,
+        }
+
+        # Coerce fee (optional)
+        fee = payload.get('fee')
+        if isinstance(fee, dict):
+            fee_clean: Dict[str, object] = {
+                key: fv
+                for key in ('general', 'obc', 'sc_st', 'ews', 'pwbd', 'female')
+                if (fv := self._to_float(fee.get(key))) is not None
+            }
+            if fee.get('exemptions'):
+                fee_clean['exemptions'] = str(fee['exemptions'])
+            payload['fee'] = fee_clean or None
+        else:
+            payload['fee'] = None
+
+        # Coerce important_dates
+        raw_dates = payload.get('important_dates')
+        clean_dates = []
+        if isinstance(raw_dates, list):
+            for item in raw_dates:
+                if isinstance(item, dict) and item.get('event') and item.get('date'):
+                    clean_dates.append({
+                        'event': str(item['event']),
+                        'date': str(item['date']),
+                        'time': str(item['time']) if item.get('time') else None,
+                    })
+        payload['important_dates'] = clean_dates
+
+        # Coerce selection_process
+        sel = payload.get('selection_process') if isinstance(payload.get('selection_process'), dict) else {}
+        stages = self._to_str_list(sel.get('stages'))
+        payload['selection_process'] = {
+            'stages': stages,
+            'description': str(sel['description']) if sel.get('description') else None,
+        }
+
+        # Normalize optional URLs
+        for url_field in ('application_link', 'official_website'):
+            payload[url_field] = self._normalize_url(payload.get(url_field))
+
+        # Estimate confidence_score if omitted by the LLM prompt
+        conf = self._to_float(payload.get('confidence_score'))
+        if conf is None:
+            populated = sum([
+                bool(payload.get('organization')),
+                bool(payload['posts']),
+                bool(vac_clean.get('total')),
+                bool(req_degrees),
+                bool(payload['age_limit']['maximum_age'] or payload['age_limit']['minimum_age']),
+                bool(clean_dates),
+                bool(stages),
+            ])
+            conf = round(min(0.95, 0.35 + (populated / 7.0) * 0.6), 2)
+        else:
+            conf = max(0.0, min(1.0, conf))
+        payload['confidence_score'] = conf
+
+        return payload
+
+    @staticmethod
+    def _to_str_list(value) -> List[str]:
+        if isinstance(value, str):
+            return [value.strip()] if value.strip() else []
+        if isinstance(value, list):
+            return [str(v).strip() for v in value if v is not None and str(v).strip()]
+        return []
+
+    @staticmethod
+    def _to_int(value) -> Optional[int]:
+        if value is None or isinstance(value, bool):
+            return None
+        try:
+            return int(float(str(value).replace(',', '').strip()))
+        except (ValueError, TypeError):
+            return None
+
+    @staticmethod
+    def _to_float(value) -> Optional[float]:
+        if value is None or isinstance(value, bool):
+            return None
+        try:
+            return float(str(value).replace(',', '').strip())
+        except (ValueError, TypeError):
+            return None
+
+    @staticmethod
+    def _normalize_url(value) -> Optional[str]:
+        if not value or not isinstance(value, str):
+            return None
+        raw = value.strip()
+        if not raw or raw.lower() in {'null', 'none', 'n/a', 'na', 'not specified'}:
+            return None
+        if raw.startswith(('http://', 'https://')):
+            return raw if '.' in raw else None
+        if raw.startswith('www.') or ('.' in raw and ' ' not in raw):
+            return f'https://{raw}'
         return None
     
     def _extract_from_sections(

@@ -8,7 +8,13 @@
     "upload": "अपलोड",
     "chat": "चैट",
     "eligibility": "पात्रता",
-    "about": "बारे में"
+    "about": "बारे में",
+    "analyzer": "PDF विश्लेषक",
+    "notifications": "सरकारी नौकरी सूचनाएं",
+    "radar": "जॉब रडार और मैच",
+    "eligibilityTools": "पात्रता और शारीरिक जांच",
+    "quiz": "GK / GS क्विज़",
+    "vault": "मेरा निजी वॉल्ट"
   },
   "upload": {
     "title": "भर्ती सूचना अपलोड करें",

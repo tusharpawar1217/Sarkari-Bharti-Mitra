@@ -86,7 +86,9 @@ class DocumentProcessor:
         self,
         file_path: str,
         filename: str,
-        perform_ocr: bool = True
+        perform_ocr: bool = True,
+        document_id: Optional[str] = None,
+        store_copy: bool = True
     ) -> ProcessedDocument:
         """
         Process a document through the complete pipeline.
@@ -95,12 +97,14 @@ class DocumentProcessor:
             file_path: Path to the PDF file
             filename: Original filename
             perform_ocr: Whether to run OCR on scanned pages
+            document_id: Optional existing document ID to reuse
+            store_copy: Whether to copy the file into permanent storage
             
         Returns:
             ProcessedDocument with all extracted content
         """
         start_time = time.time()
-        document_id = self._generate_document_id()
+        document_id = document_id or self._generate_document_id()
         
         logger.info(f"Processing document {document_id}: {filename}")
         
@@ -167,8 +171,12 @@ class DocumentProcessor:
             # Get file size
             file_size = os.path.getsize(file_path)
             
-            # Store document in permanent location
-            stored_path = self._store_document(file_path, document_id, filename)
+            # Store document in permanent location (unless reusing an already stored file)
+            stored_path = (
+                self._store_document(file_path, document_id, filename)
+                if store_copy
+                else str(file_path)
+            )
             
             processing_time = time.time() - start_time
             

@@ -219,6 +219,20 @@ function App() {
             <span>{t('nav.notifications', 'Job Notifications')} 📢</span>
           </button>
 
+          {/* Quiz - 3 Free Questions for Guests */}
+          <button
+            type="button"
+            onClick={() => setActiveSection('quiz')}
+            className={`px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2 transition-all ${
+              activeSection === 'quiz'
+                ? 'bg-gradient-to-r from-orange-600 to-green-600 text-white shadow-md'
+                : 'text-gray-700 hover:bg-orange-50'
+            }`}
+          >
+            <FiBookOpen />
+            <span>{t('nav.quiz', 'GK / GS Quiz')} {!authUser && '(3 Free)'}</span>
+          </button>
+
           {/* Protected Features - Show with lock icon if not logged in */}
           {authUser ? (
             // Logged-in users see all features
@@ -260,19 +274,6 @@ function App() {
               >
                 <FiShield />
                 <span>{t('nav.eligibilityTools', 'Eligibility & Physical')}</span>
-              </button>
-              
-              <button
-                type="button"
-                onClick={() => setActiveSection('quiz')}
-                className={`px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2 transition-all ${
-                  activeSection === 'quiz'
-                    ? 'bg-gradient-to-r from-orange-600 to-green-600 text-white shadow-md'
-                    : 'text-gray-700 hover:bg-orange-50'
-                }`}
-              >
-                <FiBookOpen />
-                <span>{t('nav.quiz', 'GK / GS Quiz')}</span>
               </button>
               
               <button
@@ -319,16 +320,6 @@ function App() {
               >
                 <FiLock className="text-orange-600" />
                 <span>{t('nav.eligibilityTools', 'Eligibility & Physical')}</span>
-              </button>
-              
-              <button
-                type="button"
-                onClick={() => handleProtectedFeatureClick('quiz')}
-                className="px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2 transition-all text-gray-500 bg-gray-100 hover:bg-gray-200 opacity-75"
-                title="Sign in to access"
-              >
-                <FiLock className="text-orange-600" />
-                <span>{t('nav.quiz', 'GK / GS Quiz')}</span>
               </button>
               
               <button
@@ -397,9 +388,9 @@ function App() {
                 <div className="bg-white p-4 rounded-lg shadow-sm border border-purple-200">
                   <div className="flex items-center gap-3 mb-2">
                     <FiBookOpen className="text-2xl text-purple-600" />
-                    <h3 className="font-bold text-gray-900">GK/GS Quiz</h3>
+                    <h3 className="font-bold text-gray-900">GK/GS Quiz - 3 Free!</h3>
                   </div>
-                  <p className="text-sm text-gray-600">Practice questions & exam preparation</p>
+                  <p className="text-sm text-gray-600">Try 3 practice questions FREE! Sign in for unlimited access</p>
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -423,10 +414,9 @@ function App() {
           </div>
         ) : activeSection === 'radar' ? (
           <JobRadarView />
-        ) : activeSection === 'eligibility' ? (
-          <EligibilityCheckerView documentId={documentId} />
         ) : activeSection === 'quiz' ? (
-          <QuizPracticeView documentId={documentId} />
+          // Quiz - 3 Free questions for guests, unlimited for logged-in
+          <QuizPracticeView documentId={documentId} isGuestUser={!authUser} onSignInPrompt={() => setAuthModalOpen(true)} />
         ) : !documentId ? (
           <div className="space-y-8">
             {/* Hero Section */}

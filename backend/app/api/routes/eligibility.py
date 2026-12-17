@@ -4,11 +4,14 @@ BharatGov AI - Eligibility API Routes
 Endpoints for candidate profile management and eligibility checking.
 """
 
-from fastapi import APIRouter, HTTPException, Body
-from typing import List, Dict, Any
-from datetime import date
+from fastapi import APIRouter, HTTPException, Body, Depends
+from typing import List, Dict, Any, Optional
+from datetime import date, datetime
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, insert
 from loguru import logger
 
+from app.core.database import get_db_session, Extraction, EligibilityCheck
 from app.core.eligibility import (
     CandidateProfile,
     ProfileManager,
@@ -16,6 +19,7 @@ from app.core.eligibility import (
     EligibilityRules,
     EligibilityResult,
     AgeRule,
+    AgeRelaxation,
     QualificationRule,
     ExperienceRule,
     DomicileRule,
@@ -27,8 +31,9 @@ from app.core.eligibility import (
     Category,
     DisabilityType
 )
+from app.core.eligibility.profile import EducationLevel
 
-router = APIRouter(prefix="/eligibility", tags=["eligibility"])
+router = APIRouter(tags=["eligibility"])
 
 # Initialize managers
 profile_manager = ProfileManager()
@@ -523,3 +528,254 @@ async def check_quota_eligibility(request_data: Dict[str, Any] = Body(...)):
     except Exception as e:
         logger.error(f"Quota eligibility check failed: {str(e)}")
         raise HTTPException(status_code=400, detail=str(e))
+
+
+def _map_degree_level(raw_level: str) -> EducationLevel:
+    """Map free-form extracted degree level text to EducationLevel enum."""
+    lower = (raw_level or "").lower()
+    if any(k in lower for k in ("phd", "doctor", "doctoral")):
+        return EducationLevel.DOCTORATE
+    if any(k in lower for k in ("master", "m.tech", "m.sc", "m.a", "m.com", "mba", "mca", "post")):
+        return EducationLevel.MASTERS
+    if any(k in lower for k in ("bachelor", "b.e", "b.tech", "b.sc", "b.a", "b.com", "grad", "degree")):
+        return EducationLevel.BACHELORS
+    if "diploma" in lower:
+        return EducationLevel.DIPLOMA
+    if any(k in lower for k in ("12", "intermediate", "hsc", "higher secondary")):
+        return EducationLevel.INTERMEDIATE
+    return EducationLevel.HIGH_SCHOOL
+
+
+def _parse_cutoff_date(raw_date: Optional[str]) -> Optional[date]:
+    if not raw_date:
+        return None
+    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%Y/%m/%d"):
+        try:
+            return datetime.strptime(raw_date.strip(), fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def _build_rules_from_extraction(extraction_data: Dict[str, Any]) -> EligibilityRules:
+    """Convert extracted RecruitmentExtraction JSON into EligibilityRules."""
+    posts = extraction_data.get("posts") or []
+    job_title = posts[0] if posts else (extraction_data.get("organization") or "Government Post")
+
+    age_info = extraction_data.get("age_limit") or {}
+    min_age = max(18, int(age_info.get("minimum_age") or 18))
+    max_age = min(100, int(age_info.get("maximum_age") or 35))
+    if max_age < min_age:
+        max_age = min_age
+
+    raw_relax = age_info.get("relaxations") or {}
+    relaxations: List[AgeRelaxation] = []
+    cat_map = {
+        "sc": Category.SC,
+        "st": Category.ST,
+        "obc": Category.OBC,
+        "ews": Category.EWS,
+        "general": Category.GENERAL,
+    }
+    for k, yrs in raw_relax.items():
+        cat = cat_map.get(str(k).strip().lower())
+        if cat and isinstance(yrs, (int, float)) and yrs >= 0:
+            relaxations.append(
+                AgeRelaxation(
+                    category=cat,
+                    years=int(yrs),
+                    description=f"{int(yrs)} years relaxation for {cat.value.upper()}",
+                )
+            )
+    if not relaxations:
+        relaxations = AgeRule.get_standard_relaxations()
+
+    age_rule = AgeRule(
+        min_age=min_age,
+        max_age=max_age,
+        reference_date=_parse_cutoff_date(age_info.get("cutoff_date")),
+        relaxations=relaxations,
+    )
+
+    qual_info = extraction_data.get("qualification") or {}
+    req_level = _map_degree_level(qual_info.get("degree_level") or "")
+    qual_rule = QualificationRule(
+        required_level=req_level,
+        required_fields=[],  # Avoid brittle exact string matching on extracted stream names
+        allow_higher=True,
+    )
+
+    return EligibilityRules(
+        job_title=job_title,
+        job_code=extraction_data.get("advertisement_number"),
+        age_rule=age_rule,
+        qualification_rule=qual_rule,
+    )
+
+
+@router.post("/check-document/{document_id}")
+async def check_document_eligibility(
+    document_id: str,
+    profile_data: Dict[str, Any] = Body(...),
+    db: AsyncSession = Depends(get_db_session),
+):
+    """Evaluate a candidate profile against an extracted recruitment document."""
+    try:
+        profile = CandidateProfile(**profile_data)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Invalid candidate profile: {e}")
+
+    ext_res = await db.execute(
+        select(Extraction)
+        .where(Extraction.document_id == document_id)
+        .order_by(Extraction.id.desc())
+    )
+    extraction_row = ext_res.scalar_one_or_none()
+    if not extraction_row:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No extracted data found for document {document_id}. Run data extraction first.",
+        )
+
+    rules = _build_rules_from_extraction(extraction_row.extraction_data)
+    result = eligibility_checker.check_eligibility(profile, rules)
+
+    category_enum = Category(profile.category)
+    documents = DocumentChecklists.get_checklist_for_category(
+        category=category_enum,
+        is_pwd=profile.is_pwd,
+        is_ex_serviceman=profile.is_ex_serviceman,
+    )
+
+    try:
+        await db.execute(
+            insert(EligibilityCheck).values(
+                document_id=document_id,
+                candidate_profile=profile.dict(),
+                overall_status="ELIGIBLE" if result.eligible else "NOT_ELIGIBLE",
+                criteria_evaluations=result.rules_checked,
+                required_documents=[d.name for d in documents],
+                warnings=result.missing_requirements,
+                recommendations=result.recommendations,
+            )
+        )
+        await db.commit()
+    except Exception as e:
+        logger.warning(f"Failed to persist eligibility check: {e}")
+
+    return {
+        "success": True,
+        "document_id": document_id,
+        "result": result.dict(),
+        "summary": result.get_summary(),
+        "required_documents": [d.dict() for d in documents],
+    }
+
+
+_PHYSICAL_STANDARDS = {
+    "capf_constable": {
+        "label": "CAPF / SSC GD / SSB Constable",
+        "male": {"height_cm": 170.0, "chest_unexpanded_cm": 80.0, "chest_expansion_cm": 5.0, "run_note": "5 km in 24 min"},
+        "female": {"height_cm": 157.0, "chest_unexpanded_cm": None, "chest_expansion_cm": None, "run_note": "1.6 km in 8.5 min"},
+        "relaxations": {"st": {"height_cm": 7.5, "chest_unexpanded_cm": 4.0}, "hill": {"height_cm": 5.0, "chest_unexpanded_cm": 2.0}},
+    },
+    "state_police_si": {
+        "label": "State Police SI / Constable (e.g. Maharashtra Police)",
+        "male": {"height_cm": 165.0, "chest_unexpanded_cm": 79.0, "chest_expansion_cm": 5.0, "run_note": "1600m run + shotput"},
+        "female": {"height_cm": 155.0, "chest_unexpanded_cm": None, "chest_expansion_cm": None, "run_note": "800m run + shotput"},
+        "relaxations": {"st": {"height_cm": 2.5, "chest_unexpanded_cm": 2.0}, "hill": {"height_cm": 2.5, "chest_unexpanded_cm": 2.0}},
+    },
+    "cds_nda_defence": {
+        "label": "Indian Army / Defence Entry (General)",
+        "male": {"height_cm": 157.5, "chest_unexpanded_cm": 77.0, "chest_expansion_cm": 5.0, "run_note": "2.4 km in 15 min"},
+        "female": {"height_cm": 152.0, "chest_unexpanded_cm": None, "chest_expansion_cm": None, "run_note": "2.4 km in 17 min"},
+        "relaxations": {"st": {"height_cm": 2.0, "chest_unexpanded_cm": 0.0}, "hill": {"height_cm": 5.0, "chest_unexpanded_cm": 0.0}},
+    },
+    "rpf_constable": {
+        "label": "Railway Protection Force (RPF)",
+        "male": {"height_cm": 165.0, "chest_unexpanded_cm": 80.0, "chest_expansion_cm": 5.0, "run_note": "1600m in 5m 45s"},
+        "female": {"height_cm": 157.0, "chest_unexpanded_cm": None, "chest_expansion_cm": None, "run_note": "800m in 3m 40s"},
+        "relaxations": {"st": {"height_cm": 5.0, "chest_unexpanded_cm": 3.8}, "hill": {"height_cm": 2.0, "chest_unexpanded_cm": 0.0}},
+    },
+}
+
+
+@router.post("/physical-check")
+async def check_physical_standards(payload: Dict[str, Any] = Body(...)):
+    """Check Defence/Police/CAPF physical standards with ST and hill-area relaxations."""
+    force_key = str(payload.get("force_type", "capf_constable"))
+    spec = _PHYSICAL_STANDARDS.get(force_key)
+    if not spec:
+        raise HTTPException(status_code=400, detail=f"Unknown force_type: {force_key}")
+
+    gender = str(payload.get("gender", "male")).lower()
+    if gender not in ("male", "female"):
+        gender = "male"
+
+    base = spec[gender]
+    category = str(payload.get("category", "general")).lower()
+    is_hill_area = bool(payload.get("is_hill_area", False))
+
+    height_relax = 0.0
+    chest_relax = 0.0
+    if category == "st":
+        height_relax = max(height_relax, spec["relaxations"]["st"]["height_cm"])
+        chest_relax = max(chest_relax, spec["relaxations"]["st"]["chest_unexpanded_cm"])
+    if is_hill_area:
+        height_relax = max(height_relax, spec["relaxations"]["hill"]["height_cm"])
+        chest_relax = max(chest_relax, spec["relaxations"]["hill"]["chest_unexpanded_cm"])
+
+    req_height = round(base["height_cm"] - height_relax, 1)
+    height_cm = float(payload.get("height_cm") or 0)
+    weight_kg = float(payload.get("weight_kg") or 0)
+
+    checks = [
+        {
+            "metric": "Height",
+            "required": f">= {req_height} cm",
+            "candidate": f"{height_cm} cm",
+            "eligible": height_cm >= req_height,
+            "relaxation_cm": height_relax,
+        }
+    ]
+
+    if gender == "male" and base["chest_unexpanded_cm"] is not None:
+        req_chest = round(base["chest_unexpanded_cm"] - chest_relax, 1)
+        req_exp = base["chest_expansion_cm"]
+        chest_unexp = float(payload.get("chest_unexpanded_cm") or 0)
+        chest_exp = float(payload.get("chest_expanded_cm") or 0)
+        expansion = round(chest_exp - chest_unexp, 1)
+        checks.append({
+            "metric": "Chest (Unexpanded)",
+            "required": f">= {req_chest} cm",
+            "candidate": f"{chest_unexp} cm",
+            "eligible": chest_unexp >= req_chest,
+            "relaxation_cm": chest_relax,
+        })
+        checks.append({
+            "metric": "Chest Expansion",
+            "required": f">= {req_exp} cm",
+            "candidate": f"{expansion} cm",
+            "eligible": expansion >= req_exp,
+            "relaxation_cm": 0.0,
+        })
+
+    bmi = round(weight_kg / ((height_cm / 100.0) ** 2), 1) if height_cm > 0 and weight_kg > 0 else None
+    if bmi is not None:
+        checks.append({
+            "metric": "BMI (Proportionate Weight)",
+            "required": "18.0 - 25.0 kg/m² (advisory)",
+            "candidate": f"{bmi} kg/m²",
+            "eligible": 17.5 <= bmi <= 27.0,
+            "relaxation_cm": 0.0,
+        })
+
+    return {
+        "success": True,
+        "force_type": force_key,
+        "force_label": spec["label"],
+        "eligible": all(c["eligible"] for c in checks),
+        "checks": checks,
+        "pet_benchmark": base["run_note"],
+        "bmi": bmi,
+    }

@@ -8,7 +8,13 @@
     "upload": "Upload",
     "chat": "Chat",
     "eligibility": "Eligibility",
-    "about": "About"
+    "about": "About",
+    "analyzer": "PDF Analyzer",
+    "notifications": "Job Notifications",
+    "radar": "Job Radar & Match",
+    "eligibilityTools": "Eligibility & Physical",
+    "quiz": "GK / GS Quiz",
+    "vault": "My Private Vault"
   },
   "upload": {
     "title": "Upload Recruitment Notice",

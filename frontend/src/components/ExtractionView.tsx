@@ -1,17 +1,18 @@
 /**
  * BharatGov AI - Extraction View Component
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiCalendar, FiUsers, FiAward, FiDollarSign, FiList } from 'react-icons/fi';
+import { FiCalendar, FiUsers, FiAward, FiDollarSign, FiList, FiDownload, FiCheckCircle } from 'react-icons/fi';
 import { RecruitmentExtraction } from '../types';
 import { apiService } from '../services/api';
 
 interface ExtractionViewProps {
   documentId: string;
+  onCheckEligibility?: () => void;
 }
 
-const ExtractionView: React.FC<ExtractionViewProps> = ({ documentId }) => {
+const ExtractionView: React.FC<ExtractionViewProps> = ({ documentId, onCheckEligibility }) => {
   const { t } = useTranslation();
   const [extraction, setExtraction] = useState<RecruitmentExtraction | null>(null);
   const [loading, setLoading] = useState(false);
@@ -118,10 +119,25 @@ const ExtractionView: React.FC<ExtractionViewProps> = ({ documentId }) => {
               </p>
             )}
           </div>
-          <div className="text-right">
+          <div className="flex flex-wrap items-center gap-2 text-right">
             <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
               {t('extraction.confidence')}: {(extraction.confidence_score * 100).toFixed(0)}%
             </span>
+            <a
+              href={apiService.getCalendarDownloadUrl(documentId)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100"
+            >
+              <FiDownload /> Add Dates (.ics)
+            </a>
+            {onCheckEligibility && (
+              <button
+                type="button"
+                onClick={onCheckEligibility}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-600 text-white hover:bg-green-700"
+              >
+                <FiCheckCircle /> Check Eligibility
+              </button>
+            )}
           </div>
         </div>
 
