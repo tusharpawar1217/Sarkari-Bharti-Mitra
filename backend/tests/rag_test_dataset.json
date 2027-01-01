@@ -1,0 +1,918 @@
+{
+  "metadata": {
+    "dataset_name": "BharatGov AI RAG Evaluation Dataset",
+    "version": "1.0",
+    "created_date": "2026-12-30",
+    "total_queries": 100,
+    "description": "Ground truth test dataset for evaluating RAG system performance on government job queries"
+  },
+  "test_cases": [
+    {
+      "id": 1,
+      "query": "What is the age limit for SSC CGL exam?",
+      "query_hindi": "SSC CGL परीक्षा के लिए आयु सीमा क्या है?",
+      "ground_truth_answer": "18-32 years for General category, with relaxations for OBC (35 years), SC/ST (37 years)",
+      "expected_source": "SSC CGL Notification",
+      "category": "eligibility",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 2,
+      "query": "What is the educational qualification for UPSC CSE?",
+      "query_hindi": "UPSC CSE के लिए शैक्षिक योग्यता क्या है?",
+      "ground_truth_answer": "Bachelor's degree from a recognized university in any discipline",
+      "expected_source": "UPSC CSE Notification",
+      "category": "eligibility",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 3,
+      "query": "What is the application fee for RRB NTPC exam?",
+      "query_hindi": "RRB NTPC परीक्षा के लिए आवेदन शुल्क क्या है?",
+      "ground_truth_answer": "Rs. 500 for General/OBC, Rs. 250 for SC/ST/PWD/Ex-Servicemen",
+      "expected_source": "RRB NTPC Notification",
+      "category": "application",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 4,
+      "query": "How many attempts are allowed in UPSC CSE for general category?",
+      "ground_truth_answer": "6 attempts (up to 32 years of age)",
+      "expected_source": "UPSC CSE Rules",
+      "category": "eligibility",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 5,
+      "query": "What is the age relaxation for OBC category in SSC?",
+      "ground_truth_answer": "3 years relaxation (up to 35 years)",
+      "expected_source": "SSC Age Relaxation Rules",
+      "category": "eligibility",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 6,
+      "query": "What is the salary of SSC CGL after 7th Pay Commission?",
+      "ground_truth_answer": "Rs. 25,500 to Rs. 81,100 depending on post (Level 4 to Level 8)",
+      "expected_source": "SSC CGL Salary Structure",
+      "category": "salary",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 7,
+      "query": "How many vacancies were announced in SSC CGL 2024?",
+      "ground_truth_answer": "Varies by notification - typically 7000-10000 posts",
+      "expected_source": "SSC CGL 2024 Notification",
+      "category": "vacancy",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 8,
+      "query": "What is the exam pattern for SSC CGL Tier 1?",
+      "ground_truth_answer": "100 questions, 200 marks, 60 minutes - General Intelligence, Quantitative Aptitude, English, General Awareness (25 questions each)",
+      "expected_source": "SSC CGL Exam Pattern",
+      "category": "exam_pattern",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 9,
+      "query": "Is there negative marking in SSC CGL?",
+      "ground_truth_answer": "Yes, 0.50 marks deducted for each wrong answer",
+      "expected_source": "SSC CGL Exam Pattern",
+      "category": "exam_pattern",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 10,
+      "query": "What is the selection process for UPSC CSE?",
+      "ground_truth_answer": "Prelims (200 marks qualifying), Mains (1750 marks), Interview (275 marks) - Total 2025 marks",
+      "expected_source": "UPSC CSE Selection Process",
+      "category": "exam_pattern",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 11,
+      "query": "Can I apply for SSC CGL while in final year of graduation?",
+      "ground_truth_answer": "No, candidates must possess the required qualification on the date of application",
+      "expected_source": "SSC CGL Eligibility",
+      "category": "eligibility",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 12,
+      "query": "What documents are required for SSC CGL document verification?",
+      "ground_truth_answer": "10th certificate, 12th certificate, Graduation degree, Category certificate, Photo ID proof, Recent photographs",
+      "expected_source": "SSC CGL Document Verification",
+      "category": "documents",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 13,
+      "query": "What is the age limit for Banking exams like IBPS PO?",
+      "ground_truth_answer": "20-30 years (with relaxations for reserved categories)",
+      "expected_source": "IBPS PO Notification",
+      "category": "eligibility",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 14,
+      "query": "What is the difference between SSC CGL and SSC CHSL?",
+      "ground_truth_answer": "CGL requires graduation (Grade Pay 4200-4800), CHSL requires 12th pass (Grade Pay 1800-2400)",
+      "expected_source": "SSC Comparison",
+      "category": "general",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 15,
+      "query": "Am I eligible for UPSC if I have a backlog in my degree?",
+      "ground_truth_answer": "Yes, as long as you have a valid degree from a recognized university at the time of application",
+      "expected_source": "UPSC Eligibility Rules",
+      "category": "eligibility",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 16,
+      "query": "What is the syllabus for SSC CGL Maths?",
+      "ground_truth_answer": "Number Systems, Algebra, Geometry, Trigonometry, Statistics, Time and Work, Profit and Loss, etc.",
+      "expected_source": "SSC CGL Syllabus",
+      "category": "syllabus",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 17,
+      "query": "How to check SSC CGL result?",
+      "ground_truth_answer": "Visit ssc.nic.in → Click on Result section → Enter registration number and password",
+      "expected_source": "SSC Official Website",
+      "category": "result",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 18,
+      "query": "What is the best book for SSC CGL preparation?",
+      "ground_truth_answer": "Cannot be determined from government notifications - this is subjective advice not in official documents",
+      "expected_source": "none",
+      "category": "preparation",
+      "difficulty": "simple",
+      "language": "english",
+      "expected_response_type": "out_of_scope"
+    },
+    {
+      "id": 19,
+      "query": "What is the posting location for SSC CGL?",
+      "ground_truth_answer": "All India service - posting anywhere in India based on department requirements",
+      "expected_source": "SSC CGL Notification",
+      "category": "posting",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 20,
+      "query": "Can I change my exam center after SSC CGL registration?",
+      "ground_truth_answer": "No, exam center cannot be changed after final submission except in special circumstances notified by SSC",
+      "expected_source": "SSC CGL Registration Guidelines",
+      "category": "registration",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 21,
+      "query": "What is the age relaxation for PwD candidates in government exams?",
+      "ground_truth_answer": "10 years relaxation for PwD candidates (General), 13 years for PwD-OBC, 15 years for PwD-SC/ST",
+      "expected_source": "Government Age Relaxation Rules",
+      "category": "eligibility",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 22,
+      "query": "SSC CGL में कितने पेपर होते हैं?",
+      "ground_truth_answer": "4 Tiers - Tier 1 (CBE), Tier 2 (CBE), Tier 3 (Descriptive), Tier 4 (Skill Test)",
+      "expected_source": "SSC CGL Exam Pattern",
+      "category": "exam_pattern",
+      "difficulty": "medium",
+      "language": "hindi"
+    },
+    {
+      "id": 23,
+      "query": "What is the cut-off for SSC CGL Tier 1?",
+      "ground_truth_answer": "Varies by category and year - typically 130-160 marks for General, 100-120 for OBC, 80-100 for SC/ST",
+      "expected_source": "SSC CGL Previous Results",
+      "category": "cutoff",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 24,
+      "query": "Can I apply for multiple posts in SSC CGL?",
+      "ground_truth_answer": "Yes, one application allows you to be considered for all posts based on your preference and merit",
+      "expected_source": "SSC CGL Application Guidelines",
+      "category": "application",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 25,
+      "query": "What is the probation period for SSC CGL jobs?",
+      "ground_truth_answer": "Typically 2 years probation period",
+      "expected_source": "SSC CGL Service Rules",
+      "category": "service_conditions",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 26,
+      "query": "Am I eligible for SSC CGL if I am 28 years old and belong to OBC category?",
+      "ground_truth_answer": "Yes, OBC candidates get 3 years relaxation (up to 35 years), so at 28 you are eligible",
+      "expected_source": "SSC Age Eligibility Rules",
+      "category": "eligibility",
+      "difficulty": "complex",
+      "language": "english"
+    },
+    {
+      "id": 27,
+      "query": "What is the work profile of Income Tax Inspector in SSC CGL?",
+      "ground_truth_answer": "Tax assessment, field investigations, detecting tax evasion, maintaining taxpayer records",
+      "expected_source": "SSC CGL Job Profile",
+      "category": "job_profile",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 28,
+      "query": "Is there any bond or service agreement in SSC CGL?",
+      "ground_truth_answer": "No mandatory bond, but training period obligations may apply for certain posts",
+      "expected_source": "SSC CGL Service Terms",
+      "category": "service_conditions",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 29,
+      "query": "What is the reservation policy in SSC exams?",
+      "ground_truth_answer": "SC: 15%, ST: 7.5%, OBC: 27%, EWS: 10%, PwD: 4% horizontal reservation",
+      "expected_source": "SSC Reservation Policy",
+      "category": "reservation",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 30,
+      "query": "Can I apply for SSC CGL if I have a gap year after graduation?",
+      "ground_truth_answer": "Yes, gap years do not affect eligibility as long as you meet age and qualification requirements",
+      "expected_source": "SSC Eligibility Rules",
+      "category": "eligibility",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 31,
+      "query": "What is the medical fitness requirement for SSC CGL?",
+      "ground_truth_answer": "Candidates must be medically fit as per government standards, specific requirements vary by post",
+      "expected_source": "SSC Medical Standards",
+      "category": "medical",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 32,
+      "query": "RRB NTPC में कितनी वैकेंसी हैं?",
+      "ground_truth_answer": "Varies by notification - typically 35,000+ posts across different regions",
+      "expected_source": "RRB NTPC Notification",
+      "category": "vacancy",
+      "difficulty": "simple",
+      "language": "hindi"
+    },
+    {
+      "id": 33,
+      "query": "What is the difference between SSC CGL Inspector and Assistant?",
+      "ground_truth_answer": "Inspector (Group B): Higher pay scale (Level 7), more responsibilities. Assistant (Group C): Level 5-6, clerical duties",
+      "expected_source": "SSC CGL Post Details",
+      "category": "job_profile",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 34,
+      "query": "Can I use a calculator in SSC CGL exam?",
+      "ground_truth_answer": "No, calculators are not allowed. Only virtual calculator provided on screen for Tier 2 (Statistics paper)",
+      "expected_source": "SSC CGL Exam Instructions",
+      "category": "exam_rules",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 35,
+      "query": "What is the admit card release date for SSC CGL?",
+      "ground_truth_answer": "Typically 7-10 days before exam date, check official SSC website for exact dates",
+      "expected_source": "SSC Calendar",
+      "category": "admit_card",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 36,
+      "query": "What happens if I miss SSC CGL Tier 1 exam?",
+      "ground_truth_answer": "No re-examination conducted, you must wait for next year's notification",
+      "expected_source": "SSC Exam Rules",
+      "category": "exam_rules",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 37,
+      "query": "What is the promotion prospects in SSC CGL jobs?",
+      "ground_truth_answer": "Regular promotions from Group C to B to A based on experience, performance, and departmental exams",
+      "expected_source": "Government Service Rules",
+      "category": "career_growth",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 38,
+      "query": "Can I change my category from General to OBC after registration?",
+      "ground_truth_answer": "No, category cannot be changed after final submission of application",
+      "expected_source": "SSC Registration Rules",
+      "category": "registration",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 39,
+      "query": "What is the pension benefit in SSC CGL jobs?",
+      "ground_truth_answer": "NPS (National Pension System) applicable for employees joining after 2004",
+      "expected_source": "Government Pension Rules",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 40,
+      "query": "UPSC में कितने ऑप्शनल सब्जेक्ट हैं?",
+      "ground_truth_answer": "48 optional subjects available including Literature, Geography, History, Mathematics, etc.",
+      "expected_source": "UPSC CSE Syllabus",
+      "category": "syllabus",
+      "difficulty": "simple",
+      "language": "hindi"
+    },
+    {
+      "id": 41,
+      "query": "What is the work from home policy in government jobs?",
+      "ground_truth_answer": "Limited WFH allowed during special circumstances, primarily office-based work",
+      "expected_source": "Government Work Policy",
+      "category": "work_policy",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 42,
+      "query": "Can I apply for SSC CGL if I am appearing for final year exams?",
+      "ground_truth_answer": "No, you must have completed your degree before the application deadline",
+      "expected_source": "SSC Eligibility Rules",
+      "category": "eligibility",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 43,
+      "query": "What is the leave policy in SSC CGL jobs?",
+      "ground_truth_answer": "Earned Leave (30 days), Casual Leave (8 days), Medical Leave as per rules",
+      "expected_source": "Government Leave Rules",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 44,
+      "query": "What is HRA in SSC CGL salary?",
+      "ground_truth_answer": "House Rent Allowance: 24% (X class cities), 16% (Y class), 8% (Z class) of basic pay",
+      "expected_source": "Government Salary Rules",
+      "category": "salary",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 45,
+      "query": "Can foreigners apply for SSC CGL?",
+      "ground_truth_answer": "No, only Indian citizens, subjects of Nepal, subjects of Bhutan are eligible",
+      "expected_source": "SSC Nationality Rules",
+      "category": "eligibility",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 46,
+      "query": "What is the transfer policy in SSC CGL?",
+      "ground_truth_answer": "All India service - transfers happen every 3-5 years based on department policy",
+      "expected_source": "SSC Transfer Policy",
+      "category": "service_conditions",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 47,
+      "query": "SSC CGL का रिजल्ट कब आएगा?",
+      "ground_truth_answer": "Typically 2-3 months after exam for Tier 1, check SSC official website for exact dates",
+      "expected_source": "SSC Calendar",
+      "category": "result",
+      "difficulty": "simple",
+      "language": "hindi"
+    },
+    {
+      "id": 48,
+      "query": "What is the minimum qualifying marks in SSC CGL?",
+      "ground_truth_answer": "No minimum qualifying marks in Tier 1, merit-based selection. Tier 2 has 33% qualifying marks per paper",
+      "expected_source": "SSC CGL Exam Rules",
+      "category": "cutoff",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 49,
+      "query": "Can I join SSC CGL after getting selected without resigning current job?",
+      "ground_truth_answer": "No, you must resign from current job and produce relieving letter during document verification",
+      "expected_source": "SSC Joining Rules",
+      "category": "joining",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 50,
+      "query": "What is the TA/DA policy in SSC CGL jobs?",
+      "ground_truth_answer": "Travel Allowance and Daily Allowance provided as per government rates for official tours",
+      "expected_source": "Government TA/DA Rules",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 51,
+      "query": "Can I apply for both SSC CGL and UPSC CSE simultaneously?",
+      "ground_truth_answer": "Yes, there is no restriction on applying for multiple government exams",
+      "expected_source": "Government Exam Rules",
+      "category": "general",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 52,
+      "query": "What is the bond period for training in SSC CGL?",
+      "ground_truth_answer": "Typically no bond for most posts, but specific posts like Inspector may have training obligations",
+      "expected_source": "SSC Training Rules",
+      "category": "training",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 53,
+      "query": "RRB NTPC की सैलरी कितनी है?",
+      "ground_truth_answer": "Rs. 19,900 to Rs. 35,400 (Level 2 to Level 6) depending on post",
+      "expected_source": "RRB NTPC Salary Structure",
+      "category": "salary",
+      "difficulty": "simple",
+      "language": "hindi"
+    },
+    {
+      "id": 54,
+      "query": "What is the medical reimbursement policy in government jobs?",
+      "ground_truth_answer": "CGHS (Central Government Health Scheme) or reimbursement as per CGHS rates",
+      "expected_source": "Government Medical Policy",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 55,
+      "query": "Can I apply for SSC CGL if I have a government job already?",
+      "ground_truth_answer": "Yes, but you need NOC from current employer and must resign if selected",
+      "expected_source": "SSC Application Rules",
+      "category": "eligibility",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 56,
+      "query": "What is the maternity leave in SSC CGL jobs?",
+      "ground_truth_answer": "180 days maternity leave (can be extended up to 2 years as per new rules)",
+      "expected_source": "Government Maternity Leave Rules",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 57,
+      "query": "What is the work timing in SSC CGL offices?",
+      "ground_truth_answer": "Typically 9:00 AM to 5:30 PM (may vary by department and location)",
+      "expected_source": "Government Office Timings",
+      "category": "work_policy",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 58,
+      "query": "UPSC CSE की तैयारी में कितना समय लगता है?",
+      "ground_truth_answer": "Cannot be determined from official notifications - preparation time is subjective",
+      "expected_source": "none",
+      "category": "preparation",
+      "difficulty": "simple",
+      "language": "hindi",
+      "expected_response_type": "out_of_scope"
+    },
+    {
+      "id": 59,
+      "query": "What is the LTC benefit in government jobs?",
+      "ground_truth_answer": "Leave Travel Concession - reimbursement for travel to hometown or all-India tour (once in 2 years each)",
+      "expected_source": "Government LTC Rules",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 60,
+      "query": "Can I choose my posting location in SSC CGL?",
+      "ground_truth_answer": "No, posting is based on vacancies and preferences (zone-wise), but final posting decided by department",
+      "expected_source": "SSC Posting Policy",
+      "category": "posting",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 61,
+      "query": "What is the importance of Tier 3 descriptive paper in SSC CGL?",
+      "ground_truth_answer": "Qualifying only (33% minimum marks), not counted in final merit",
+      "expected_source": "SSC CGL Exam Pattern",
+      "category": "exam_pattern",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 62,
+      "query": "Can married women apply for SSC CGL?",
+      "ground_truth_answer": "Yes, marital status has no impact on eligibility",
+      "expected_source": "SSC Eligibility Rules",
+      "category": "eligibility",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 63,
+      "query": "What is the dress code in SSC CGL offices?",
+      "ground_truth_answer": "Formal/semi-formal attire, specific dress code varies by department",
+      "expected_source": "Government Office Guidelines",
+      "category": "work_policy",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 64,
+      "query": "SSC CGL में AAO का क्या काम होता है?",
+      "ground_truth_answer": "Assistant Audit Officer - Audit of accounts, preparing financial statements, detecting irregularities",
+      "expected_source": "SSC CGL Job Profile",
+      "category": "job_profile",
+      "difficulty": "medium",
+      "language": "hindi"
+    },
+    {
+      "id": 65,
+      "query": "What is the dearness allowance in SSC CGL?",
+      "ground_truth_answer": "DA revised twice a year (Jan & July), currently around 50% of basic pay",
+      "expected_source": "Government DA Rules",
+      "category": "salary",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 66,
+      "query": "Can I withdraw my SSC CGL application after submission?",
+      "ground_truth_answer": "No, application cannot be withdrawn once submitted and fee paid",
+      "expected_source": "SSC Registration Rules",
+      "category": "registration",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 67,
+      "query": "What is the retirement age in SSC CGL jobs?",
+      "ground_truth_answer": "60 years (may vary by post and future policy changes)",
+      "expected_source": "Government Service Rules",
+      "category": "service_conditions",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 68,
+      "query": "What documents do I need to apply for SSC CGL online?",
+      "ground_truth_answer": "Scanned photograph, signature, 10th certificate (for DOB), ID proof (Aadhar/PAN/Voter ID)",
+      "expected_source": "SSC Registration Guidelines",
+      "category": "documents",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 69,
+      "query": "Can I apply for SSC CGL with a distance education degree?",
+      "ground_truth_answer": "Yes, if the degree is from a UGC-recognized university",
+      "expected_source": "SSC Eligibility Rules",
+      "category": "eligibility",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 70,
+      "query": "What is the increment policy in government jobs?",
+      "ground_truth_answer": "Annual increment of 3% of basic pay (subject to satisfactory performance)",
+      "expected_source": "Government Pay Rules",
+      "category": "salary",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 71,
+      "query": "RRB NTPC परीक्षा में कितने स्टेज होते हैं?",
+      "ground_truth_answer": "2 stages - CBT 1 (100 questions), CBT 2 (120 questions), followed by document verification",
+      "expected_source": "RRB NTPC Exam Pattern",
+      "category": "exam_pattern",
+      "difficulty": "medium",
+      "language": "hindi"
+    },
+    {
+      "id": 72,
+      "query": "What is the CPF benefit in government jobs?",
+      "ground_truth_answer": "Central Provident Fund - employee & employer contribution towards retirement savings (applicable for certain posts)",
+      "expected_source": "Government CPF Rules",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 73,
+      "query": "Can I appear for SSC CGL from any exam center?",
+      "ground_truth_answer": "You can choose any available center during registration, but cannot change later",
+      "expected_source": "SSC Exam Center Rules",
+      "category": "exam_rules",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 74,
+      "query": "What is the gratuity benefit in SSC CGL jobs?",
+      "ground_truth_answer": "Gratuity paid after 5 years of service or at retirement (formula: 15 days salary × years of service)",
+      "expected_source": "Government Gratuity Rules",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 75,
+      "query": "Can I apply for SSC CGL if I have a private job?",
+      "ground_truth_answer": "Yes, there is no restriction. However, you must resign if selected before joining",
+      "expected_source": "SSC Eligibility Rules",
+      "category": "eligibility",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 76,
+      "query": "What is the importance of physical fitness in SSC CGL?",
+      "ground_truth_answer": "Physical test required only for specific posts like Inspector (Central Excise/Narcotics)",
+      "expected_source": "SSC Physical Standards",
+      "category": "physical",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 77,
+      "query": "UPSC के लिए कितने पेपर देने होते हैं?",
+      "ground_truth_answer": "9 papers in Mains (Essay, GS 1-4, Optional 1-2, Language qualifying 1-2) plus Interview",
+      "expected_source": "UPSC CSE Exam Pattern",
+      "category": "exam_pattern",
+      "difficulty": "medium",
+      "language": "hindi"
+    },
+    {
+      "id": 78,
+      "query": "What is the child care leave in government jobs?",
+      "ground_truth_answer": "730 days (2 years) during entire service for taking care of children below 18 years",
+      "expected_source": "Government Leave Rules",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 79,
+      "query": "Can I apply for SSC CGL if I am 33 years old?",
+      "ground_truth_answer": "No for General category (limit 32 years), Yes if you belong to OBC/SC/ST/PwD with relaxation",
+      "expected_source": "SSC Age Eligibility",
+      "category": "eligibility",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 80,
+      "query": "What is the allowance for divyang employees?",
+      "ground_truth_answer": "Transport allowance of Rs. 3200-6400 per month depending on disability percentage",
+      "expected_source": "Government Disability Benefits",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 81,
+      "query": "SSC CGL Inspector की पोस्टिंग कहाँ होती है?",
+      "ground_truth_answer": "All India service - Central Excise, Income Tax, Narcotics departments across India",
+      "expected_source": "SSC CGL Posting Details",
+      "category": "posting",
+      "difficulty": "simple",
+      "language": "hindi"
+    },
+    {
+      "id": 82,
+      "query": "What is the deputation policy in government jobs?",
+      "ground_truth_answer": "Inter-departmental transfer on deputation allowed after completing minimum service period (usually 5 years)",
+      "expected_source": "Government Deputation Rules",
+      "category": "service_conditions",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 83,
+      "query": "Can I appear for SSC CGL with spectacles?",
+      "ground_truth_answer": "Yes, spectacles allowed. Vision requirements specific to certain posts (e.g., Inspector posts)",
+      "expected_source": "SSC Medical Standards",
+      "category": "medical",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 84,
+      "query": "What is the housing facility in government jobs?",
+      "ground_truth_answer": "Government accommodation provided subject to availability, or HRA if not provided",
+      "expected_source": "Government Housing Policy",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 85,
+      "query": "Can I apply for multiple SSC exams in the same year?",
+      "ground_truth_answer": "Yes, you can apply for CGL, CHSL, MTS, CPO etc. simultaneously if eligible",
+      "expected_source": "SSC Exam Rules",
+      "category": "general",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 86,
+      "query": "What is the importance of CSAT in UPSC Prelims?",
+      "ground_truth_answer": "CSAT (Paper 2) is qualifying only - minimum 33% marks required, not counted in merit",
+      "expected_source": "UPSC CSE Exam Rules",
+      "category": "exam_pattern",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 87,
+      "query": "RRB में आरक्षण कितना है?",
+      "ground_truth_answer": "SC: 15%, ST: 7.5%, OBC: 27%, EWS: 10%, Ex-servicemen: 10% (horizontal)",
+      "expected_source": "RRB Reservation Policy",
+      "category": "reservation",
+      "difficulty": "medium",
+      "language": "hindi"
+    },
+    {
+      "id": 88,
+      "query": "What is the foreign posting opportunity in SSC CGL?",
+      "ground_truth_answer": "Limited opportunities in certain posts (IFS officers), most posts are India-based",
+      "expected_source": "Government Posting Policy",
+      "category": "posting",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 89,
+      "query": "Can I skip SSC CGL Tier 2 if I score high in Tier 1?",
+      "ground_truth_answer": "No, all tiers are mandatory. High Tier 1 score only helps with better rank",
+      "expected_source": "SSC CGL Selection Process",
+      "category": "exam_pattern",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 90,
+      "query": "What is the study leave policy in government jobs?",
+      "ground_truth_answer": "Up to 2 years study leave for higher education (with or without pay based on approval)",
+      "expected_source": "Government Leave Rules",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 91,
+      "query": "SSC CGL में कौन सा पोस्ट सबसे अच्छा है?",
+      "ground_truth_answer": "Cannot be determined objectively - depends on personal preference, work profile, and career goals",
+      "expected_source": "none",
+      "category": "general",
+      "difficulty": "simple",
+      "language": "hindi",
+      "expected_response_type": "subjective"
+    },
+    {
+      "id": 92,
+      "query": "What is the PF contribution in government jobs?",
+      "ground_truth_answer": "10% employee contribution + 10% employer contribution (new joiners under NPS)",
+      "expected_source": "Government PF Rules",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 93,
+      "query": "Can I join SSC CGL without clearing Tier 4?",
+      "ground_truth_answer": "Tier 4 (skill test) required only for specific posts like DEO, only those candidates need to clear it",
+      "expected_source": "SSC CGL Selection Process",
+      "category": "exam_pattern",
+      "difficulty": "medium",
+      "language": "english"
+    },
+    {
+      "id": 94,
+      "query": "What is the newspaper allowance in government jobs?",
+      "ground_truth_answer": "Nominal allowance provided (Rs. 500-1000/month) or newspapers in office",
+      "expected_source": "Government Allowances",
+      "category": "benefits",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 95,
+      "query": "Can I appear for SSC CGL with a tattoo?",
+      "ground_truth_answer": "Tattoo policies vary by post and department - generally acceptable unless offensive or on prohibited body parts",
+      "expected_source": "SSC Medical Guidelines",
+      "category": "medical",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 96,
+      "query": "What is the weekend off policy in SSC CGL jobs?",
+      "ground_truth_answer": "Typically Saturday-Sunday off (or alternate Saturdays), varies by department",
+      "expected_source": "Government Work Policy",
+      "category": "work_policy",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 97,
+      "query": "UPSC Interview में क्या पूछा जाता है?",
+      "ground_truth_answer": "Cannot provide specific questions - interview tests personality, knowledge, decision-making, varies by candidate",
+      "expected_source": "none",
+      "category": "interview",
+      "difficulty": "simple",
+      "language": "hindi",
+      "expected_response_type": "out_of_scope"
+    },
+    {
+      "id": 98,
+      "query": "What is the confirmation process after probation in SSC CGL?",
+      "ground_truth_answer": "Automatic confirmation after 2 years if performance satisfactory and no pending disciplinary action",
+      "expected_source": "Government Service Rules",
+      "category": "service_conditions",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 99,
+      "query": "Can I appear for SSC CGL from a different state than my residence?",
+      "ground_truth_answer": "Yes, you can choose any exam center, residence state doesn't matter for exam",
+      "expected_source": "SSC Exam Rules",
+      "category": "exam_rules",
+      "difficulty": "simple",
+      "language": "english"
+    },
+    {
+      "id": 100,
+      "query": "What is the job security in SSC CGL posts?",
+      "ground_truth_answer": "High job security - permanent government job after probation, termination only for serious misconduct",
+      "expected_source": "Government Service Rules",
+      "category": "service_conditions",
+      "difficulty": "simple",
+      "language": "english"
+    }
+  ]
+}

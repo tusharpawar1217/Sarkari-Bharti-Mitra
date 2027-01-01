@@ -1,0 +1,23 @@
+{
+  "retrieval_metrics": {
+    "recall@3": 0.6933333333333335,
+    "recall@5": 0.6933333333333335,
+    "precision@3": 0.3833333333333334,
+    "precision@5": 0.23,
+    "mrr": 1.0,
+    "ndcg@3": 0.7645912789077463,
+    "ndcg@5": 0.7645912789077463
+  },
+  "generation_metrics": {
+    "faithfulness": 0.6329868362595655,
+    "answer_relevance": 0.2851576125478238,
+    "factual_correctness": 0.18511586088174312,
+    "citation_accuracy": 0.89
+  },
+  "summary": {
+    "total_queries": 100,
+    "avg_retrieval_score": 0.6470260796879276,
+    "avg_generation_score": 0.4983150774222831,
+    "overall_rag_score": 0.5726705785551054
+  }
+}
