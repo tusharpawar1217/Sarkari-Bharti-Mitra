@@ -215,7 +215,7 @@ deploy.log
 *.xlsx
 !data/sample_notices/*.pdf
 
-# Documentation files (interview prep, notes) - DO NOT COMMIT
+# Documentation files (interview prep, notes, improvement plans) - DO NOT COMMIT
 /COMPREHENSIVE_TEST_REPORT.md
 /RAG_EVALUATION_REPORT.md
 /RAG_EVALUATION_HONEST_REPORT.md
@@ -228,6 +228,8 @@ deploy.log
 /ADMIN_API_GUIDE.md
 /DASHBOARD_GUIDE.md
 /DEPLOYMENT_STATUS.md
+/MAKE_IT_BEST_EVER.md
+/QUICK_START_IMPROVEMENTS.md
 
 # Keep these documentation files for GitHub
 !/README.md
