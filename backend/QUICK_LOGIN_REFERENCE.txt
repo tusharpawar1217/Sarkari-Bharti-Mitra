@@ -1,0 +1,95 @@
+═══════════════════════════════════════════════════════════════════════════════
+                    BHARATGOV AI - QUICK LOGIN REFERENCE
+═══════════════════════════════════════════════════════════════════════════════
+
+🔑 ALL PASSWORDS: Pass@123
+
+═══════════════════════════════════════════════════════════════════════════════
+📧 LOGIN CREDENTIALS
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Rajesh Kumar (29, General, Graduate, 72.5%) ✅ ELIGIBLE
+   Email: rajesh.kumar@example.com
+   
+2. Priya Sharma (35, OBC, Post-Grad, 68.3%) ✅ ELIGIBLE  
+   Email: priya.sharma@example.com
+   
+3. Amit Verma (37, SC, Graduate, 65.8%) ✅ ELIGIBLE
+   Email: amit.verma@example.com
+   
+4. Sneha Patel (27, General, Post-Grad, 85.6%) ✅ ELIGIBLE - TOP SCORER
+   Email: sneha.patel@example.com
+   
+5. Vikram Singh (42, General, Graduate, 58.4%) ✅ ELIGIBLE - PWD
+   Email: vikram.singh@example.com
+   
+6. Suresh Mehta (39, General, Graduate, 62.7%) ❌ OVER AGE - Ex-Serviceman
+   Email: captain.mehta@example.com
+   
+7. Ananya Gupta (23, EWS, Graduate, 70.2%) ✅ ELIGIBLE - FRESH GRAD
+   Email: ananya.gupta@example.com
+   
+8. Rahul Yadav (36, OBC, Graduate, 67.9%) ❌ OVER AGE (by 1 year!)
+   Email: rahul.yadav@example.com
+   
+9. Dr. Meena Iyer (42, General, PhD, 88.5%) ❌ OVER AGE - HIGHLY QUALIFIED
+   Email: dr.meena@example.com
+   
+10. Deepak Chauhan (28, ST, 12th, 55.6%) ❌ UNDER-QUALIFIED
+    Email: deepak.chauhan@example.com
+
+═══════════════════════════════════════════════════════════════════════════════
+🎯 QUICK TEST SCENARIOS
+═══════════════════════════════════════════════════════════════════════════════
+
+SSC CGL 2024 (Age: 18-32 General, 35 OBC, 37 SC/ST, Graduate, 50% min)
+
+✅ SHOULD PASS (6 users):
+   → Rajesh Kumar, Priya Sharma, Amit Verma
+   → Sneha Patel, Vikram Singh, Ananya Gupta
+
+❌ SHOULD FAIL (4 users):
+   → Suresh Mehta (over age)
+   → Rahul Yadav (over age by 1 year)
+   → Dr. Meena Iyer (over age despite PhD)
+   → Deepak Chauhan (only 12th pass)
+
+═══════════════════════════════════════════════════════════════════════════════
+🚀 RECOMMENDED TEST ORDER
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Start with: sneha.patel@example.com (Perfect candidate - high scorer)
+2. Test OBC: priya.sharma@example.com (At age limit 35)
+3. Test SC: amit.verma@example.com (At age limit 37)
+4. Test PWD: vikram.singh@example.com (PWD relaxation +10 years)
+5. Test Failure: dr.meena@example.com (Over age despite qualifications)
+
+═══════════════════════════════════════════════════════════════════════════════
+📊 DATABASE STATS
+═══════════════════════════════════════════════════════════════════════════════
+
+Total Users: 10
+  - General: 5 | OBC: 2 | SC: 1 | ST: 1 | EWS: 1
+  - Graduate: 6 | Post-Graduate: 2 | PhD: 1 | 12th: 1
+  - PWD: 1 | Ex-Serviceman: 1
+  - Eligible (SSC CGL): 6/10 (60%)
+
+═══════════════════════════════════════════════════════════════════════════════
+💡 QUICK TIPS
+═══════════════════════════════════════════════════════════════════════════════
+
+• All passwords are the same: Pass@123
+• All users are verified and active
+• All profile data is complete and realistic
+• Age is calculated from date of birth (current year - birth year)
+• Categories: general, obc, sc, st, ews
+• Qualifications: doctorate, post_graduate, graduate, intermediate
+
+═══════════════════════════════════════════════════════════════════════════════
+🔧 TO RESET DUMMY DATA
+═══════════════════════════════════════════════════════════════════════════════
+
+cd backend
+python seed_dummy_users_simple.py
+
+═══════════════════════════════════════════════════════════════════════════════
